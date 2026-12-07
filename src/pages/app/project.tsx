@@ -244,7 +244,6 @@ export function FeedbackTab({ projectId, onChange, portalMode = false, authorNam
   const feedback = db.listFeedback(projectId).filter((f) => filter === 'all' || !f.resolved)
   const versions = db.listVersions(projectId)
   const [playing, setPlaying] = useState<string | null>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
 
   const submit = () => {
     try {
@@ -272,7 +271,7 @@ export function FeedbackTab({ projectId, onChange, portalMode = false, authorNam
         </div>
       </div>
 
-      {versions.length > 0 && versions[0].mime.startsWith('video') && <VideoWithTimestamp versionId={versions[0].id} onStamp={setTs} videoRef={videoRef} />}
+      {versions.length > 0 && versions[0].mime.startsWith('video') && <VideoWithTimestamp versionId={versions[0].id} onStamp={setTs} />}
 
       <div className="card">
         <div className="card-body stack">
@@ -297,12 +296,11 @@ export function FeedbackTab({ projectId, onChange, portalMode = false, authorNam
   )
 }
 
-function VideoWithTimestamp({ versionId, onStamp }: { versionId: string; onStamp: (n: number) => void; videoRef: any }) {
+function VideoWithTimestamp({ versionId, onStamp }: { versionId: string; onStamp: (n: number) => void }) {
   const [url, setUrl] = useState<string | null>(null)
   const ref = useRef<HTMLVideoElement>(null)
   const load = async () => {
-    const v = db.listVersions('').find(() => false)
-    const version = (await import('../../lib/local')).readDb().versions.find((x) => x.id === versionId)
+    const version = db.readDb().versions.find((x) => x.id === versionId)
     if (!version) return
     const blob = await db.downloadVersion(version)
     if (blob) setUrl(URL.createObjectURL(blob))

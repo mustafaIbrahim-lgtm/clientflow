@@ -49,7 +49,7 @@ export function Dashboard() {
         <div className="card" style={{ marginTop: 18 }}>
           <Empty icon={<FolderKanban size={20} />} title="No projects yet"
             body="Create a client, then a project, then send the portal link. Everything else follows."
-            action={<div className="row"><Link to="/app/clients" className="btn secondary">Add your first client</Link><Link to="/app/projects" className="btn">Create a project</Link></div>} />
+            action={<div className="row wrap"><button className="btn secondary" onClick={() => { db.seedDemoData(); window.location.reload() }}>Load sample data</button><Link to="/app/clients" className="btn secondary">Add your first client</Link><Link to="/app/projects" className="btn">Create a project</Link></div>} />
         </div>
       ) : (
         <div className="dash-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 18, marginTop: 18 }}>
