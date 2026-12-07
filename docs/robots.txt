@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mustafaibrahim-lgtm.github.io/clientflow/sitemap.xml
