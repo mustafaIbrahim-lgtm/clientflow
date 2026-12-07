@@ -476,10 +476,10 @@ export function seedDemoData() {
 }
 
 /** Portal file access in local demo mode: the blob lives in IndexedDB. */
-export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
+export async function portalFileUrl(token: string, versionArg: { id: string; storage_path?: string }): Promise<string | null> {
   const inv = inviteByToken(token)
   if (!inv) return null
-  const version = readDb().versions.find((v) => v.id === versionId)
+  const version = readDb().versions.find((v) => v.id === versionArg.id)
   if (!version || version.project_id !== inv.project_id) return null
   const blob = await downloadVersion(version)
   return blob ? URL.createObjectURL(blob) : null

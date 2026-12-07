@@ -96,8 +96,8 @@ export async function portalApprove(token: string, versionId: string, name: stri
   return local.approveVersion({ projectId, version: v, fileName, approvedByName: name, note })
 }
 
-export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
-  return (impl as any).portalFileUrl(token, versionId)
+export async function portalFileUrl(token: string, version: { id: string; storage_path?: string }): Promise<string | null> {
+  return (impl as any).portalFileUrl(token, version)
 }
 
 export function recordPortalVisit(token: string) { if (!isSupabase) local.recordPortalVisit(token) }

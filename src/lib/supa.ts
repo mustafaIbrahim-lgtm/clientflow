@@ -414,40 +414,40 @@ export const readDb = () => ({ versions: state.versions, files: state.files, fee
 export const PLANS_LIST = PLANS
 
 /**
- * Portal file access. The bucket is private, so a portal visitor (no account)
- * cannot sign a URL themselves. The `portal-file` edge function checks the
- * invite token server-side with the service key and returns a short-lived
- * signed URL for a version that belongs to that project.
+ * Portal file access. The bucket is private and a portal visitor has no
+ * account, so the anon role is allowed to sign a URL only for objects that
+ * exist as a real file version (migration 0003). The portal only ever receives
+ * the paths of its own project.
  */
-export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
-  const { data, error } = await sb.functions.invoke('portal-file', { body: { token, versionId } })
-  if (error) { fail('Portal file', error); return null }
-  if (!data || !data.url) { fail('Portal file', new Error(String(data?.error || 'No signed URL returned'))); return null }
-  return String(data.url)
+export async function portalFileUrl(_token: string, version: { id: string; storage_path?: string }): Promise<string | null> {
+  const path = version.storage_path
+  if (!path) { fail('Portal file', new Error('This version has no stored path')); return null }
+  const { data, error } = await sb.storage.from('project-files').createSignedUrl(path, 900)
+  if (error || !data) { fail('Portal file', error || new Error('No signed URL')); return null }
+  return data.signedUrl
 }
 
 /**
- * Admin panel. Runs in the `admin-overview` edge function, which verifies the
- * caller's session and their admin role before using the service key. The key
- * never reaches the browser.
+ * Admin panel. Runs in SECURITY DEFINER functions that check the caller is a
+ * platform admin before reading anything. The browser never holds a service key.
  */
 export async function adminOverviewAsync(): Promise<AdminOverview> {
-  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'overview' } })
-  if (error) throw new Error(await functionError(error))
-  if (!data || data.error) throw new Error(String(data?.error || 'Admin overview failed'))
+  const { data, error } = await sb.rpc('admin_overview')
+  if (error) throw new Error(error.message)
+  if (data && (data as { error?: string }).error) throw new Error(String((data as { error: string }).error))
   return data as AdminOverview
 }
 
 export async function setUserSuspendedAsync(userId: string, suspended: boolean) {
-  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'suspend', userId, suspended } })
-  if (error) throw new Error(await functionError(error))
-  if (data?.error) throw new Error(String(data.error))
+  const { data, error } = await sb.rpc('admin_set_suspended', { p_user: userId, p_suspended: suspended })
+  if (error) throw new Error(error.message)
+  if (data && (data as { error?: string }).error) throw new Error(String((data as { error: string }).error))
 }
 
 export async function setWorkspacePlanAsync(workspaceId: string, plan: PlanId) {
-  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'set-plan', workspaceId, plan } })
-  if (error) throw new Error(await functionError(error))
-  if (data?.error) throw new Error(String(data.error))
+  const { data, error } = await sb.rpc('admin_set_plan', { p_workspace: workspaceId, p_plan: plan })
+  if (error) throw new Error(error.message)
+  if (data && (data as { error?: string }).error) throw new Error(String((data as { error: string }).error))
   await hydrate()
 }
 

@@ -110,7 +110,7 @@ export function Portal() {
                         </div>
                         {fvs[0] && (
                           <button className="btn secondary sm" onClick={async () => {
-                            const url = await api.portalFileUrl(token, fvs[0].id)
+                            const url = await api.portalFileUrl(token, fvs[0])
                             if (!url) { toast.push(t('Could not fetch this file.'), 'error'); return }
                             const a = document.createElement('a'); a.href = url; a.download = `${f.name}-v${fvs[0].version}`; a.rel = 'noreferrer'; a.click()
                           }}><Download size={13} /> {t('Download')}</button>
@@ -130,7 +130,7 @@ export function Portal() {
             </div>
 
             {latest && String(latest.mime || '').startsWith('video') && (
-              <PortalVideo token={token} versionId={latest.id} onPin={setPinned} />
+              <PortalVideo token={token} version={latest} onPin={setPinned} />
             )}
 
             <div className="card">
@@ -212,7 +212,7 @@ export function Portal() {
   )
 }
 
-function PortalVideo({ token, versionId, onPin }: { token: string; versionId: string; onPin: (n: number) => void }) {
+function PortalVideo({ token, version, onPin }: { token: string; version: { id: string; storage_path?: string }; onPin: (n: number) => void }) {
   const toast = useToast()
   const ref = useRef<HTMLVideoElement>(null)
   const [url, setUrl] = useState<string | null>(null)
@@ -221,7 +221,7 @@ function PortalVideo({ token, versionId, onPin }: { token: string; versionId: st
 
   const load = async () => {
     setBusy(true)
-    const next = await api.portalFileUrl(token, versionId)
+    const next = await api.portalFileUrl(token, version)
     setBusy(false)
     if (!next) { toast.push(t('Could not fetch this file.'), 'error'); return }
     setUrl(next)
