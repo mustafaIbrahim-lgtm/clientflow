@@ -209,7 +209,7 @@ export function deleteProject(id: string) {
 
 // ---------- files ----------
 export const listFiles = (projectId: string) => state.files.filter((f) => f.project_id === projectId)
-export const listVersions = (projectId: string) => state.versions.filter((v) => v.project_id === projectId)
+export const listVersions = (projectId: string) => state.versions.filter((v) => v.project_id === projectId).sort((a, b) => b.created_at.localeCompare(a.created_at))
 export const versionsOfFile = (fileId: string) => state.versions.filter((v) => v.file_id === fileId).sort((a, b) => b.version - a.version)
 
 export async function uploadVersion(opts: { projectId: string; fileId?: string; fileName: string; file: File; note: string; onProgress?: (pct: number) => void }): Promise<FileVersion> {

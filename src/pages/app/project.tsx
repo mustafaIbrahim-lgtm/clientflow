@@ -28,6 +28,7 @@ export function ProjectDetail() {
   const files = db.listFiles(project.id)
   const versions = db.listVersions(project.id)
   const feedback = db.listFeedback(project.id)
+  const videoVersion = versions.filter((v) => String(v.mime || '').startsWith('video')).sort((a, b) => b.version - a.version)[0]
   const approvals = db.listApprovals(project.id)
   const invite = db.getInviteForProject(project.id)
   const portalUrl = `${window.location.origin}${window.location.pathname}#/portal/${invite.token}`
@@ -148,7 +149,7 @@ export function ProjectDetail() {
         </div>
       )}
 
-      {tab === 'feedback' && <FeedbackTab projectId={project.id} onChange={refresh} />}
+      {tab === 'feedback' && <FeedbackTab projectId={project.id} videoVersionId={videoVersion?.id} onChange={refresh} />}
 
       {tab === 'approvals' && (
         <div className="card">
@@ -237,7 +238,7 @@ function UploadModal({ projectId, files, onClose, onDone }: { projectId: string;
   )
 }
 
-export function FeedbackTab({ projectId, onChange, portalMode = false, authorName = '' }: { projectId: string; onChange?: () => void; portalMode?: boolean; authorName?: string }) {
+export function FeedbackTab({ projectId, videoVersionId, onChange, portalMode = false, authorName = '' }: { projectId: string; videoVersionId?: string; onChange?: () => void; portalMode?: boolean; authorName?: string }) {
   const toast = useToast()
   const [body, setBody] = useState('')
   const [ts, setTs] = useState<number | null>(null)
@@ -271,7 +272,7 @@ export function FeedbackTab({ projectId, onChange, portalMode = false, authorNam
         </div>
       </div>
 
-      {versions.length > 0 && versions[0].mime.startsWith('video') && <VideoWithTimestamp versionId={versions[0].id} onStamp={setTs} />}
+      {videoVersionId && <VideoWithTimestamp versionId={videoVersionId} onStamp={setTs} />}
 
       <div className="card">
         <div className="card-body stack">
