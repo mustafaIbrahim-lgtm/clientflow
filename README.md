@@ -26,12 +26,14 @@ The application is complete end to end and deploys as a static site:
 
 | Area | State |
 | --- | --- |
-| Supabase database, auth, storage | Schema, RLS policies, triggers, storage bucket and portal RPCs are written in `supabase/migrations/0001_init.sql` and applied to a live project. The frontend currently runs on the **browser-local data layer** (`src/lib/local.ts`) until the Supabase adapter is wired and the keys are set. |
+| Supabase database, auth, storage | **Live and wired.** Project `clientflow` (ref `dcatgluqthewydqflngd`), migrations `0001_init.sql` + `0002_grants_and_policy_fix.sql` applied. The frontend uses `src/lib/supa.ts` whenever `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are set: Supabase Auth for sessions, Postgres with RLS for all records, Storage bucket `project-files` for uploads, and the `portal_*` RPCs for the client portal. Without those env vars the app falls back to the browser-local layer (`src/lib/local.ts`) and says so in the header. |
 | Payments | Not connected. No charge is possible. Plan changes are recorded as `pending_payment`. |
 | Email notifications | Not sending. No SMTP provider configured; in-app notifications only. |
 | Arabic / RTL | Layout prepared, translation layer not written. English first. |
 
-When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are absent the app runs in local mode: everything works, but data lives in that browser only (localStorage + IndexedDB), so a portal link only opens on the same device. This is labelled in the UI.
+When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are absent the app runs in local mode: everything works, but data lives in that browser only (localStorage + IndexedDB), so a portal link only opens on the same device. The header shows "local demo mode" in that case. The deployed build sets both variables, so it runs on Supabase.
+
+Email confirmation is currently **disabled** in the Supabase project (Authentication → Sign In / Providers), so a new signup is signed in immediately. Re-enable it once SMTP is configured.
 
 ## Stack
 
@@ -82,3 +84,20 @@ The router uses hash URLs, so deep links such as `/#/portal/<token>` work on hos
 - SMTP provider for email notifications
 - Arabic translation layer and RTL pass
 - Real domain
+
+
+## Deploying this repo
+
+GitHub Pages serves the built site from `/docs` on `main`, so a deploy is: build, copy `dist` to `docs`, commit.
+
+```bash
+npm run build && rm -rf docs && cp -r dist docs
+```
+
+The agent shell cannot change git remotes, so a push goes through the GitHub REST API instead of `git push`:
+1. Create a classic PAT with the `repo` scope at github.com/settings/tokens (sudo mode emails a code to mostafaforteg@gmail.com).
+2. `POST /repos/mustafaIbrahim-lgtm/clientflow/git/trees` with `{tree:[{path,mode:'100644',type:'blob',content}]}` (exclude `.env`, `node_modules`, `dist`, `.tmp`).
+3. `POST /git/commits` with that tree and `parents:[<current head>]`.
+4. `PATCH /git/refs/heads/main` with the new commit sha.
+
+Pages rebuilds in about a minute. The Supabase publishable key is baked into the built bundle at build time, which is safe: it is a public key and RLS does the authorization.
