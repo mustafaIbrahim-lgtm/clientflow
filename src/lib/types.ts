@@ -194,3 +194,19 @@ export const planOf = (id: PlanId): Plan => PLANS.find((p) => p.id === id) || PL
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   draft: 'Draft', active: 'Active', review: 'In review', approved: 'Approved', completed: 'Completed', archived: 'Archived',
 }
+
+export interface AdminUser { id: string; email: string; full_name: string; role: string; suspended: boolean; created_at: string }
+
+export interface AdminOverview {
+  users: AdminUser[]
+  workspaces: { id: string; name: string; owner_id: string; plan: string }[]
+  subscriptions: { plan: string; status: string }[]
+  projects: number
+  clients: number
+  files: number
+  mrr: number
+  registrations: number
+  activeUsers: number
+  portalVisits: number
+  approvals: number
+}

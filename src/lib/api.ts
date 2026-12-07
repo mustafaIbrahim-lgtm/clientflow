@@ -43,6 +43,10 @@ export const isAdmin = impl.isAdmin
 export const adminOverview = impl.adminOverview
 export const setUserSuspended = impl.setUserSuspended
 export const setWorkspacePlan = impl.setWorkspacePlan
+export type { AdminOverview, AdminUser } from './types'
+export const adminOverviewAsync = impl.adminOverviewAsync as () => Promise<import('./types').AdminOverview>
+export const setUserSuspendedAsync = impl.setUserSuspendedAsync
+export const setWorkspacePlanAsync = impl.setWorkspacePlanAsync
 export const changePlan = impl.changePlan
 export const seedDemoData = impl.seedDemoData
 export const log = impl.log
@@ -90,6 +94,10 @@ export async function portalApprove(token: string, versionId: string, name: stri
   const v = versions.find((x) => x.id === versionId)
   if (!v) throw new Error('Version not found.')
   return local.approveVersion({ projectId, version: v, fileName, approvedByName: name, note })
+}
+
+export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
+  return (impl as any).portalFileUrl(token, versionId)
 }
 
 export function recordPortalVisit(token: string) { if (!isSupabase) local.recordPortalVisit(token) }

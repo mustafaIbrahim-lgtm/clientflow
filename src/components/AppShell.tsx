@@ -4,6 +4,7 @@ import {
   Bell, CreditCard, FolderKanban, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, X, ChartNoAxesColumn,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
+import { LangToggle, t } from '../lib/i18n'
 import * as db from '../lib/api'
 import { useToast } from './ui'
 
@@ -31,32 +32,32 @@ export function AppShell() {
 
   useEffect(() => { setOpen(false) }, [loc.pathname])
 
-  const doSignOut = () => { signOut(); toast.push('Signed out', 'ok'); nav('/') }
+  const doSignOut = () => { signOut(); toast.push(t('Signed out'), 'ok'); nav('/') }
 
   return (
     <div className="shell">
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <div className="row-between" style={{ paddingRight: 4 }}>
+        <div className="row-between" style={{ paddingInlineEnd: 4 }}>
           <Link to="/app" className="brand"><span className="brand-mark">CF</span><span>ClientFlow</span></Link>
-          <button className="icon-btn mobile-only" onClick={() => setOpen(false)} aria-label="Close menu"><X size={16} /></button>
+          <button className="icon-btn mobile-only" onClick={() => setOpen(false)} aria-label={t('Close menu')}><X size={16} /></button>
         </div>
-        <nav aria-label="Workspace">
+        <nav aria-label={t('Workspace')}>
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              {n.icon}{n.label}
+              {n.icon}{t(n.label)}
             </NavLink>
           ))}
-          <div className="nav-label">Account</div>
+          <div className="nav-label">{t('Account')}</div>
           {SECONDARY.map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              {n.icon}{n.label}
+              {n.icon}{t(n.label)}
               {n.label === 'Notifications' && unread > 0 && <span className="count">{unread}</span>}
             </NavLink>
           ))}
           {admin && (
             <NavLink to="/app/admin" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <ShieldCheck size={17} />Admin panel
+              <ShieldCheck size={17} />{t('Admin panel')}
             </NavLink>
           )}
         </nav>
@@ -65,23 +66,24 @@ export function AppShell() {
             <span className="avatar">{(profile?.full_name || 'U').slice(0, 1).toUpperCase()}</span>
             <div className="grow truncate">
               <div style={{ fontSize: '.84rem', fontWeight: 600 }} className="truncate">{profile?.full_name}</div>
-              <div className="tiny muted truncate">{workspace?.plan} plan</div>
+              <div className="tiny muted truncate">{t(workspace?.plan || 'plan')}</div>
             </div>
           </div>
-          <button className="nav-item" onClick={doSignOut}><LogOut size={17} />Sign out</button>
+          <button className="nav-item" onClick={doSignOut}><LogOut size={17} />{t('Sign out')}</button>
         </div>
       </aside>
       <div className="main">
         <div className="topbar">
-          <button className="icon-btn mobile-only" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={17} /></button>
+          <button className="icon-btn mobile-only" onClick={() => setOpen(true)} aria-label={t('Open menu')}><Menu size={17} /></button>
           <div className="grow truncate">
-            <div className="tiny muted truncate">{workspace?.name}{isDemo ? ' · local demo mode' : ''}</div>
+            <div className="tiny muted truncate">{workspace?.name}{isDemo ? ` · ${t('local demo mode')}` : ''}</div>
           </div>
-          <Link to="/app/notifications" className="icon-btn" aria-label={`Notifications (${unread} unread)`} style={{ position: 'relative' }}>
+          <LangToggle compact />
+          <Link to="/app/notifications" className="icon-btn" aria-label={`${t('Notifications')} (${unread})`} style={{ position: 'relative' }}>
             <Bell size={16} />
-            {unread > 0 && <span style={{ position: 'absolute', top: 5, right: 6, width: 7, height: 7, borderRadius: '50%', background: 'var(--accent)' }} />}
+            {unread > 0 && <span style={{ position: 'absolute', top: 5, insetInlineEnd: 6, width: 7, height: 7, borderRadius: '50%', background: 'var(--accent)' }} />}
           </Link>
-          <Link to="/app/projects" className="btn sm">New project</Link>
+          <Link to="/app/projects" className="btn sm">{t('New project')}</Link>
         </div>
         <div className="content"><Outlet /></div>
       </div>

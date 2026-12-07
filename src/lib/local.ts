@@ -474,3 +474,17 @@ export function seedDemoData() {
   addFeedback({ projectId: pr1.id, fileVersionId: null, authorName: 'Layla Hassan', authorType: 'client', body: 'The end card needs the new tagline, everything else is approved.', timestampSeconds: 78 })
   log('Demo data added', 'Sample clients and projects created')
 }
+
+/** Portal file access in local demo mode: the blob lives in IndexedDB. */
+export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
+  const inv = inviteByToken(token)
+  if (!inv) return null
+  const version = readDb().versions.find((v) => v.id === versionId)
+  if (!version || version.project_id !== inv.project_id) return null
+  const blob = await downloadVersion(version)
+  return blob ? URL.createObjectURL(blob) : null
+}
+
+export const adminOverviewAsync = async () => adminOverview()
+export async function setUserSuspendedAsync(userId: string, suspended: boolean) { setUserSuspended(userId, suspended) }
+export async function setWorkspacePlanAsync(workspaceId: string, plan: PlanId) { setWorkspacePlan(workspaceId, plan) }

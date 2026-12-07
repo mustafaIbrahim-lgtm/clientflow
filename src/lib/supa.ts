@@ -1,7 +1,7 @@
 // Supabase backend. Reads come from an in-memory cache hydrated at sign-in so the UI stays
 // synchronous; writes are optimistic and mirrored to Postgres (RLS enforced server-side).
 import { createClient as createSbClient } from '@supabase/supabase-js'
-import { PLANS, planOf } from './types'
+import { PLANS, planOf, type AdminOverview } from './types'
 import type {
   ActivityLog, Approval, Client, Feedback, FileVersion, Invite, Notification, PlanId, Profile, Project,
   ProjectFile, ProjectStatus, Subscription, UsageEvent, Workspace,
@@ -412,3 +412,51 @@ export function seedDemoData() {
 
 export const readDb = () => ({ versions: state.versions, files: state.files, feedback: state.feedback, approvals: state.approvals, clients: state.clients, projects: state.projects })
 export const PLANS_LIST = PLANS
+
+/**
+ * Portal file access. The bucket is private, so a portal visitor (no account)
+ * cannot sign a URL themselves. The `portal-file` edge function checks the
+ * invite token server-side with the service key and returns a short-lived
+ * signed URL for a version that belongs to that project.
+ */
+export async function portalFileUrl(token: string, versionId: string): Promise<string | null> {
+  const { data, error } = await sb.functions.invoke('portal-file', { body: { token, versionId } })
+  if (error) { fail('Portal file', error); return null }
+  if (!data || !data.url) { fail('Portal file', new Error(String(data?.error || 'No signed URL returned'))); return null }
+  return String(data.url)
+}
+
+/**
+ * Admin panel. Runs in the `admin-overview` edge function, which verifies the
+ * caller's session and their admin role before using the service key. The key
+ * never reaches the browser.
+ */
+export async function adminOverviewAsync(): Promise<AdminOverview> {
+  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'overview' } })
+  if (error) throw new Error(await functionError(error))
+  if (!data || data.error) throw new Error(String(data?.error || 'Admin overview failed'))
+  return data as AdminOverview
+}
+
+export async function setUserSuspendedAsync(userId: string, suspended: boolean) {
+  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'suspend', userId, suspended } })
+  if (error) throw new Error(await functionError(error))
+  if (data?.error) throw new Error(String(data.error))
+}
+
+export async function setWorkspacePlanAsync(workspaceId: string, plan: PlanId) {
+  const { data, error } = await sb.functions.invoke('admin-overview', { body: { action: 'set-plan', workspaceId, plan } })
+  if (error) throw new Error(await functionError(error))
+  if (data?.error) throw new Error(String(data.error))
+  await hydrate()
+}
+
+/** FunctionsHttpError hides the JSON body; read it so the user sees the reason. */
+async function functionError(error: unknown): Promise<string> {
+  const anyErr = error as { context?: { json?: () => Promise<{ error?: string }> }, message?: string }
+  try {
+    const body = await anyErr.context?.json?.()
+    if (body?.error) return String(body.error)
+  } catch { /* body was not JSON */ }
+  return anyErr.message || 'Request failed'
+}
