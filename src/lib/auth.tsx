@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import * as db from './local'
+import * as db from './api'
 import type { Profile, Workspace } from './types'
 
 interface AuthState {
@@ -27,8 +27,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refresh()
-    setLoading(false)
+    let alive = true
+    ;(async () => {
+      try { await db.ready } catch (e) { console.error(e) }
+      if (!alive) return
+      refresh()
+      setLoading(false)
+    })()
+    return () => { alive = false }
   }, [refresh])
 
   const signIn = useCallback(async (email: string, password: string) => {
@@ -41,10 +47,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refresh()
   }, [refresh])
 
-  const signOut = useCallback(() => { db.signOut(); refresh() }, [refresh])
+  const signOut = useCallback(() => { void db.signOut(); refresh() }, [refresh])
 
   return (
-    <Ctx.Provider value={{ profile, workspace, loading, signIn, signUp, signOut, refresh, isDemo: true }}>
+    <Ctx.Provider value={{ profile, workspace, loading, signIn, signUp, signOut, refresh, isDemo: !db.isSupabase }}>
       {children}
     </Ctx.Provider>
   )

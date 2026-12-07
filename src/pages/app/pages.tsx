@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle, ArrowRight, CalendarClock, CheckCircle2, FolderKanban, MessageSquare, Plus, Search, Users, Archive, Pencil, Trash2,
 } from 'lucide-react'
-import * as db from '../../lib/local'
+import * as db from '../../lib/api'
 import { Badge, Empty, Field, Modal, Stat, fmtDate, timeAgo, useConfirm, useToast } from '../../components/ui'
 import { STATUS_LABEL, type Client, type Project, type ProjectStatus } from '../../lib/types'
 import { useAuth } from '../../lib/auth'

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Field, Spinner, useToast } from '../components/ui'
-import * as db from '../lib/local'
+import * as db from '../lib/api'
 import { Brand } from './marketing'
 
 function AuthShell({ children }: { children: React.ReactNode }) {

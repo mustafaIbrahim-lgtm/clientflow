@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft, CheckCircle2, Clock, Download, ExternalLink, FileUp, Link2, MessageSquare, RefreshCw, ShieldCheck, Trash2, Upload, X,
 } from 'lucide-react'
-import * as db from '../../lib/local'
+import * as db from '../../lib/api'
 import { Badge, CopyButton, Empty, Field, Modal, Tabs, bytes, clock, fmtDate, fmtDateTime, timeAgo, useConfirm, useToast } from '../../components/ui'
 import { STATUS_LABEL, type ProjectStatus } from '../../lib/types'
 import { ProjectModal } from './pages'

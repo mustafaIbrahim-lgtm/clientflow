@@ -4,7 +4,7 @@ import {
   Bell, CreditCard, FolderKanban, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, X, ChartNoAxesColumn,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
-import * as db from '../lib/local'
+import * as db from '../lib/api'
 import { useToast } from './ui'
 
 const NAV = [
@@ -21,7 +21,7 @@ const SECONDARY = [
 ]
 
 export function AppShell() {
-  const { profile, workspace, signOut } = useAuth()
+  const { profile, workspace, signOut, isDemo } = useAuth()
   const nav = useNavigate()
   const loc = useLocation()
   const toast = useToast()
@@ -75,7 +75,7 @@ export function AppShell() {
         <div className="topbar">
           <button className="icon-btn mobile-only" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={17} /></button>
           <div className="grow truncate">
-            <div className="tiny muted truncate">{workspace?.name}</div>
+            <div className="tiny muted truncate">{workspace?.name}{isDemo ? ' · local demo mode' : ''}</div>
           </div>
           <Link to="/app/notifications" className="icon-btn" aria-label={`Notifications (${unread} unread)`} style={{ position: 'relative' }}>
             <Bell size={16} />

@@ -1,30 +1,32 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { CheckCircle2, Clock, Download, FileText, Link2, ShieldCheck } from 'lucide-react'
-import * as db from '../lib/local'
-import { Badge, Empty, Field, bytes, clock, fmtDate, fmtDateTime, timeAgo, useToast } from '../components/ui'
+import { CheckCircle2, Clock, Download, FileText, Link2, MessageSquare, ShieldCheck } from 'lucide-react'
+import * as api from '../lib/api'
+import { Badge, Empty, Field, Spinner, bytes, clock, fmtDate, fmtDateTime, timeAgo, useToast } from '../components/ui'
 import { STATUS_LABEL } from '../lib/types'
-import { FeedbackTab } from './app/project'
 
 export function Portal() {
   const { token = '' } = useParams()
   const toast = useToast()
-  const [, force] = useState(0)
-  const refresh = () => force((n) => n + 1)
-  const invite = db.inviteByToken(token)
-  const project = invite ? db.getProject(invite.project_id) : null
-  const workspace = useMemo(() => db.currentWorkspace(), [])
-  const client = invite ? db.listClients(true).find((c) => c.id === invite.client_id) : null
-  const [approveOpen, setApproveOpen] = useState(false)
-  const [name, setName] = useState(client?.name || '')
+  const [bundle, setBundle] = useState<api.PortalBundle | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [body, setBody] = useState('')
+  const [name, setName] = useState('')
   const [note, setNote] = useState('')
-  const [visited, setVisited] = useState(false)
+  const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    if (invite && !visited) { db.recordPortalVisit(token); setVisited(true) }
-  }, [invite, token, visited])
+  const load = useCallback(async () => {
+    const b = await api.loadPortal(token)
+    setBundle(b)
+    if (b && !name) setName(b.client.name || '')
+    setLoading(false)
+  }, [token, name])
 
-  if (!invite || !project) {
+  useEffect(() => { void load(); api.recordPortalVisit(token) }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loading) return <div className="portal-page"><div className="portal-wrap center" style={{ paddingTop: 80 }}><Spinner dark /></div></div>
+
+  if (!bundle) {
     return (
       <div className="portal-page">
         <div className="portal-wrap">
@@ -34,13 +36,31 @@ export function Portal() {
     )
   }
 
-  const files = db.listFiles(project.id)
-  const versions = db.listVersions(project.id)
-  const approvals = db.listApprovals(project.id)
+  const { project, client, workspace, files, versions, feedback, approvals } = bundle
   const approved = approvals.length > 0
-  const brand = workspace?.brand_name || 'ClientFlow'
-  const color = workspace?.brand_color || '#4f46e5'
   const latest = versions[0]
+  const latestFile = latest ? files.find((f) => f.id === latest.file_id) : null
+  const brand = workspace.brand_name || 'ClientFlow'
+  const color = workspace.brand_color || '#4f46e5'
+
+  const sendFeedback = async () => {
+    if (!body.trim()) { toast.push('Write a comment first.', 'error'); return }
+    setBusy(true)
+    try {
+      await api.portalAddFeedback(token, body, latest?.id || null, null, name || client.name)
+      setBody(''); toast.push('Comment sent', 'ok'); await load()
+    } catch (e) { toast.push((e as Error).message, 'error') } finally { setBusy(false) }
+  }
+
+  const approve = async () => {
+    if (!latest) return
+    if (!name.trim()) { toast.push('Add your name so the approval is recorded properly.', 'error'); return }
+    setBusy(true)
+    try {
+      await api.portalApprove(token, latest.id, name, note, project.id, latestFile?.name || 'file', latest.version)
+      toast.push('Approved — thank you', 'ok'); await load()
+    } catch (e) { toast.push((e as Error).message, 'error') } finally { setBusy(false) }
+  }
 
   return (
     <div className="portal-page">
@@ -56,11 +76,11 @@ export function Portal() {
         <div className="portal-head" style={{ borderTop: `3px solid ${color}` }}>
           <div className="row-between wrap">
             <div>
-              <div className="tiny muted">{client?.company || client?.name}</div>
+              <div className="tiny muted">{client.company || client.name}</div>
               <h1>{project.title}</h1>
               <p className="small muted">{project.description}</p>
             </div>
-            <Badge tone={project.status}>{STATUS_LABEL[project.status]}</Badge>
+            <Badge tone={project.status}>{STATUS_LABEL[project.status as keyof typeof STATUS_LABEL]}</Badge>
           </div>
           <div className="row wrap" style={{ marginTop: 14, gap: 18 }}>
             <span className="tiny muted">Due {fmtDate(project.due_date)}</span>
@@ -76,7 +96,7 @@ export function Portal() {
               <div className="card-body tight">
                 {files.length === 0 && <Empty icon={<FileText size={18} />} title="No files yet" body="The studio has not uploaded anything for this project yet." />}
                 {files.map((f) => {
-                  const fvs = db.versionsOfFile(f.id)
+                  const fvs = versions.filter((v) => v.file_id === f.id).sort((a, b) => b.version - a.version)
                   return (
                     <div key={f.id} style={{ borderBottom: '1px solid var(--line-2)' }}>
                       <div className="file-row" style={{ borderBottom: 'none' }}>
@@ -87,8 +107,8 @@ export function Portal() {
                         </div>
                         {fvs[0] && (
                           <button className="btn secondary sm" onClick={async () => {
-                            const blob = await db.downloadVersion(fvs[0])
-                            if (!blob) { toast.push('This file is not stored in this browser.', 'error'); return }
+                            const blob = await api.downloadVersion(fvs[0])
+                            if (!blob) { toast.push('Could not fetch this file.', 'error'); return }
                             const url = URL.createObjectURL(blob)
                             const a = document.createElement('a'); a.href = url; a.download = `${f.name}-v${fvs[0].version}`; a.click()
                             setTimeout(() => URL.revokeObjectURL(url), 4000)
@@ -108,7 +128,35 @@ export function Portal() {
               </div>
             </div>
 
-            <FeedbackTab projectId={project.id} onChange={refresh} portalMode authorName={name || client?.name || 'Client'} />
+            <div className="card">
+              <div className="card-head"><h3>Your feedback</h3></div>
+              <div className="card-body stack">
+                <textarea className="textarea" placeholder="Write a comment for the studio…" value={body} onChange={(e) => setBody(e.target.value)} />
+                <div className="row-between">
+                  <span className="tiny muted">Your comment is visible to the studio.</span>
+                  <button className="btn sm" onClick={sendFeedback} disabled={busy || !body.trim()}><MessageSquare size={14} /> Send feedback</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-body stack">
+                {feedback.length === 0 ? <Empty icon={<MessageSquare size={20} />} title="No comments yet" /> : feedback.map((f) => (
+                  <div className="comment" key={f.id}>
+                    <div className="meta">
+                      <span className="avatar" style={{ width: 22, height: 22, fontSize: '.7rem' }}>{f.author_name.slice(0, 1).toUpperCase()}</span>
+                      <b style={{ color: 'var(--ink)' }}>{f.author_name}</b>
+                      <span className="badge">{f.author_type === 'client' ? 'Client' : 'Studio'}</span>
+                      {f.timestamp_seconds !== null && <span className="ts-chip"><Clock size={11} />{clock(Number(f.timestamp_seconds))}</span>}
+                      <span className="grow" />
+                      <span>{timeAgo(f.created_at)}</span>
+                      {f.resolved && <span className="badge approved">Resolved</span>}
+                    </div>
+                    <div style={{ whiteSpace: 'pre-wrap' }}>{f.body}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="section-gap">
@@ -122,16 +170,10 @@ export function Portal() {
                   </>
                 ) : latest ? (
                   <>
-                    <p className="small">You are approving <b>{files.find((f) => f.id === latest.file_id)?.name}</b> <span className="badge">v{latest.version}</span>{latest.note ? <span className="muted"> — {latest.note}</span> : null}.</p>
+                    <p className="small">You are approving <b>{latestFile?.name}</b> <span className="badge">v{latest.version}</span>{latest.note ? <span className="muted"> — {latest.note}</span> : null}.</p>
                     <Field label="Your name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Who is approving?" /></Field>
                     <Field label="Note (optional)"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything to add?" /></Field>
-                    <button className="btn block" onClick={() => {
-                      if (!name.trim()) { toast.push('Add your name so the approval is recorded properly.', 'error'); return }
-                      try {
-                        db.approveVersion({ projectId: project.id, version: latest, fileName: files.find((f) => f.id === latest.file_id)?.name || 'file', approvedByName: name, note })
-                        toast.push('Approved — thank you', 'ok'); refresh()
-                      } catch (e) { toast.push((e as Error).message, 'error') }
-                    }}><CheckCircle2 size={16} /> Approve v{latest.version}</button>
+                    <button className="btn block" onClick={approve} disabled={busy}><CheckCircle2 size={16} /> Approve v{latest.version}</button>
                     <p className="tiny muted">Approving records your name and the time against this exact version.</p>
                   </>
                 ) : <p className="small muted">Nothing to approve until the studio uploads a file.</p>}
@@ -142,9 +184,9 @@ export function Portal() {
               <div className="card-body">
                 <dl className="kv">
                   <dt>Studio</dt><dd>{brand}</dd>
-                  <dt>Client</dt><dd>{client?.name}</dd>
+                  <dt>Client</dt><dd>{client.name}</dd>
                   <dt>Project</dt><dd>{project.title}</dd>
-                  <dt>Status</dt><dd>{STATUS_LABEL[project.status]}</dd>
+                  <dt>Status</dt><dd>{STATUS_LABEL[project.status as keyof typeof STATUS_LABEL]}</dd>
                 </dl>
                 <p className="tiny muted" style={{ marginTop: 10 }}>You are seeing this project only. Nothing else in the studio's workspace is reachable from this link.</p>
               </div>

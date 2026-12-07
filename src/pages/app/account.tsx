@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bell, Check, CreditCard, Lock, ShieldCheck, Trash2 } from 'lucide-react'
-import * as db from '../../lib/local'
+import * as db from '../../lib/api'
 import { Badge, Empty, Field, Stat, fmtDateTime, timeAgo, useToast } from '../../components/ui'
 import { PLANS, planOf, type PlanId } from '../../lib/types'
 import { useAuth } from '../../lib/auth'
