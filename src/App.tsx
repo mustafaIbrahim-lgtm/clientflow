@@ -3,7 +3,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { LangProvider, useLang } from './lib/i18n'
 import { ToastProvider } from './components/ui'
 import { AppShell } from './components/AppShell'
-import { FAQ, Features, Landing, Legal, Pricing } from './pages/marketing'
+import { FAQ, Features, Landing, Legal, Pricing, Refund } from './pages/marketing'
 import { Login, Register, Reset } from './pages/auth'
 import { Analytics, Clients, Dashboard, Projects } from './pages/app/pages'
 import { ProjectDetail } from './pages/app/project'
@@ -36,6 +36,7 @@ function Router() {
         <Route path="/faq" element={<FAQ />} />
         <Route path="/legal/terms" element={<Legal kind="terms" />} />
         <Route path="/legal/privacy" element={<Legal kind="privacy" />} />
+        <Route path="/legal/refund" element={<Refund />} />
         <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
         <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
         <Route path="/reset" element={<Reset />} />

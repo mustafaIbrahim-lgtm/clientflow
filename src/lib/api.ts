@@ -47,6 +47,12 @@ export type { AdminOverview, AdminUser } from './types'
 export const adminOverviewAsync = impl.adminOverviewAsync as () => Promise<import('./types').AdminOverview>
 export const setUserSuspendedAsync = impl.setUserSuspendedAsync
 export const setWorkspacePlanAsync = impl.setWorkspacePlanAsync
+export const paymentConfigAsync = impl.paymentConfigAsync as () => Promise<import('./types').PaymentConfig>
+export const myPaymentRequestsAsync = impl.myPaymentRequestsAsync as () => Promise<import('./types').PaymentRequest[]>
+export const createPaymentRequestAsync = impl.createPaymentRequestAsync
+export const adminPaymentRequestsAsync = impl.adminPaymentRequestsAsync as () => Promise<import('./types').PaymentRequest[]>
+export const reviewPaymentRequestAsync = impl.reviewPaymentRequestAsync
+export type { PaymentConfig, PaymentRequest, PaymentRequestInput } from './types'
 export const changePlan = impl.changePlan
 export const seedDemoData = impl.seedDemoData
 export const log = impl.log

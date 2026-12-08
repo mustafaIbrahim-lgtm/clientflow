@@ -195,6 +195,48 @@ export const STATUS_LABEL: Record<ProjectStatus, string> = {
   draft: 'Draft', active: 'Active', review: 'In review', approved: 'Approved', completed: 'Completed', archived: 'Archived',
 }
 
+export type PaymentStatus = 'pending' | 'approved' | 'rejected'
+
+/** What the billing page is allowed to know about manual payments. */
+export interface PaymentConfig {
+  enabled: boolean
+  currency: string
+  method: string
+  wallet_number: string
+  wallet_name: string
+  instructions_ar: string
+  instructions_en: string
+  prices: Partial<Record<PlanId, number>>
+}
+
+export interface PaymentRequest {
+  id: string
+  plan: PlanId
+  created_by?: string
+  months: number
+  amount_egp: number
+  status: PaymentStatus
+  reference: string
+  created_at: string
+  reviewed_at?: string | null
+  review_note?: string
+  sender_name?: string
+  sender_phone?: string
+  note?: string
+  workspace?: string
+  workspace_id?: string
+  email?: string
+}
+
+export interface PaymentRequestInput {
+  plan: PlanId
+  months: number
+  sender_name: string
+  sender_phone: string
+  reference: string
+  note: string
+}
+
 export interface AdminUser { id: string; email: string; full_name: string; role: string; suspended: boolean; created_at: string }
 
 export interface AdminOverview {

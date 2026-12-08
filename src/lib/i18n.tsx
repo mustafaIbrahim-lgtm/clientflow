@@ -576,6 +576,81 @@ const AR: Record<string, string> = {
   'Portal link revoked': 'إلغاء رابط بوابة',
   'Plan changed': 'تغيير خطة',
   'Demo data added': 'إضافة بيانات تجريبية',
+
+  // ---- manual wallet payments (billing) ----
+  'wallet payment': 'دفع بالمحفظة',
+  'Wallet payment is open.': 'الدفع بالمحفظة مفتوح.',
+  'Send the amount to {number} ({name}), then submit the transfer reference below. We confirm it by hand, usually within a few hours, and your plan switches as soon as it is confirmed.':
+    'حوّل المبلغ على {number} ({name})، وبعدها ابعت رقم العملية اللي تحت. إحنا بنأكد التحويل بإيدنا، عادةً في خلال كام ساعة، والخطة بتتغير أول ما يتأكد.',
+  'Checkout is closed for now.': 'الدفع مقفول حاليًا.',
+  'Card checkout needs a payment provider account. Wallet transfer is built and waiting to be switched on, so no upgrade can be charged or granted yet.':
+    'الدفع بالكارت محتاج حساب مزوّد دفع. التحويل على المحفظة جاهز ومستني التفعيل، فمفيش ترقية بتتحصل ولا بتتفعّل لحد ساعتها.',
+  'Payment request under review': 'طلب دفع تحت المراجعة',
+  '{plan} · {amount} EGP · reference {ref}': '{plan} · {amount} جنيه · رقم العملية {ref}',
+  Pending: 'قيد المراجعة',
+  Confirmed: 'مؤكد',
+  Rejected: 'مرفوض',
+  'Moved to the Free plan': 'تم التحويل للخطة المجانية',
+  'A request is already waiting': 'فيه طلب مستني بالفعل',
+  'Pay by wallet': 'ادفع بالمحفظة',
+  'Checkout closed': 'الدفع مقفول',
+  'Your payment requests': 'طلبات الدفع بتاعتك',
+  Amount: 'المبلغ',
+  Reference: 'رقم العملية',
+  Sent: 'تاريخ الإرسال',
+  '{n} months': '{n} شهور',
+  'Prices are shown in Egyptian pounds for wallet transfer. Cancelling is free: tell us before the next period and the plan drops to Free at the end of it.':
+    'الأسعار بالجنيه المصري للتحويل على المحفظة. الإلغاء مجاني: قوللنا قبل الفترة الجديدة والخطة ترجع مجانية في آخر الفترة المدفوعة.',
+  'Refund & cancellation policy': 'سياسة الاسترجاع والإلغاء',
+  'Pay by wallet — {plan}': 'الدفع بالمحفظة — {plan}',
+  'I sent the transfer': 'حوّلت المبلغ',
+  '1. Send this amount': '١. حوّل المبلغ ده',
+  '2. To this wallet number': '٢. على رقم المحفظة ده',
+  Months: 'عدد الشهور',
+  'Pay for several months at once if you prefer.': 'تقدر تدفع كذا شهر مرة واحدة لو تحب.',
+  'Name on the transfer': 'الاسم اللي على التحويل',
+  'Phone you sent from': 'الرقم اللي حوّلت منه',
+  'The wallet number the money left from.': 'رقم المحفظة اللي الفلوس خرجت منه.',
+  'Transfer reference': 'رقم عملية التحويل',
+  'The transaction number from the wallet message. We match on this.': 'رقم العملية اللي في رسالة المحفظة. إحنا بنطابق عليه.',
+  'Request sent. We will confirm your transfer.': 'تم إرسال الطلب. هنأكد التحويل.',
+  'Wallet payment is not open yet.': 'الدفع بالمحفظة لسه مفتوحش.',
+
+  // ---- admin: payment requests ----
+  'Payment requests': 'طلبات الدفع',
+  'Confirm wallet transfers by hand. Approving moves the plan.': 'أكّد تحويلات المحفظة بإيدك. الموافقة بتحرّك الخطة.',
+  'No payment requests': 'مفيش طلبات دفع',
+  'Requests sent from the billing page land here.': 'الطلبات اللي بتتبعت من صفحة الفواتير بتظهر هنا.',
+  Sender: 'المُحوِّل',
+  Reject: 'رفض',
+  'Payment confirmed': 'تم تأكيد الدفع',
+  'Request rejected': 'تم رفض الطلب',
+
+  // ---- refund policy page ----
+  'Refund policy': 'سياسة الاسترجاع',
+  '1. What you pay for': '١. بتدفع مقابل إيه',
+  'Paid plans are billed in Egyptian pounds for the period you choose: one month or several months in advance. The plan limits and the price for each plan are shown on the pricing page and on the billing page before you pay.':
+    'الخطط المدفوعة بتتحسب بالجنيه المصري للفترة اللي تختارها: شهر واحد أو كذا شهر مقدمًا. حدود كل خطة وسعرها معروضين في صفحة الأسعار وفي صفحة الفواتير قبل ما تدفع.',
+  '2. How a wallet payment works': '٢. التحويل على المحفظة بيشتغل إزاي',
+  'You send the amount to the wallet number shown on your billing page, then submit the transfer reference. We match the transfer by hand and switch your plan when it is confirmed, usually within a few hours and at most two working days. No card is stored and nothing is charged automatically.':
+    'بتحوّل المبلغ على رقم المحفظة اللي في صفحة الفواتير، وبعدها تبعت رقم العملية. إحنا بنطابق التحويل بإيدنا وبنغيّر خطتك أول ما يتأكد، عادةً في خلال كام ساعة وأقصى حد يومين عمل. مفيش كارت محفوظ ومفيش خصم تلقائي.',
+  '3. Cancelling': '٣. الإلغاء',
+  'You can cancel at any time and it costs nothing. The paid plan stays active until the end of the period you already paid for, then the workspace drops to the Free plan. Your data stays, and the Free plan limits apply.':
+    'تقدر تلغي في أي وقت ومن غير أي تكلفة. الخطة المدفوعة تفضل شغالة لآخر الفترة اللي دفعتها، وبعدها مساحة العمل ترجع للخطة المجانية. بياناتك بتفضل زي ما هي، وحدود الخطة المجانية هي اللي تسري.',
+  '4. Refunds': '٤. الاسترجاع',
+  'First payment: ask within 7 days of activation and you get a full refund, no questions asked. After 7 days there is no refund for the current month. If you paid for several months in advance, the remaining full months are refunded when you ask before they start.':
+    'أول دفعة: اطلب في خلال ٧ أيام من التفعيل وهتاخد المبلغ كامل من غير أي أسئلة. بعد ٧ أيام مفيش استرجاع للشهر الحالي. ولو دفعت كذا شهر مقدمًا، الشهور الكاملة الباقية بتترجع لو طلبت قبل ما تبدأ.',
+  '5. Wrong or duplicate transfers': '٥. التحويل الغلط أو المكرر',
+  'A transfer sent to a different number than the one shown on the billing page cannot be matched and cannot be recovered by us. If you send twice for the same period, the extra amount is refunded in full.':
+    'أي تحويل على رقم غير اللي في صفحة الفواتير مش بنقدر نطابقه ولا نرجعه. ولو حوّلت مرتين عن نفس الفترة، المبلغ الزيادة بيترجع كامل.',
+  '6. How long a refund takes': '٦. الاسترجاع بياخد قد إيه',
+  'Refunds go back to the wallet number the money came from, normally within 14 days of approval.':
+    'الاسترجاع بيرجع على نفس رقم المحفظة اللي الفلوس جت منه، عادةً في خلال ١٤ يوم من الموافقة.',
+  '7. How to ask': '٧. بتطلب إزاي',
+  'Send your request to the same wallet number you paid ({number}) from the phone you used, and include the workspace email and the transfer reference.':
+    'ابعت طلبك على نفس رقم المحفظة اللي دفعت عليه ({number}) من نفس التليفون، واذكر إيميل مساحة العمل ورقم عملية التحويل.',
+  'Payments are not open yet. This policy takes effect on the day wallet payments open, and the contact details will be shown here and on the billing page at that point.':
+    'الدفع لسه مفتوحش. السياسة دي بتسري من يوم ما الدفع بالمحفظة يفتح، وبيانات التواصل هتظهر هنا وفي صفحة الفواتير وقتها.',
 }
 
 export function getLang(): Lang {

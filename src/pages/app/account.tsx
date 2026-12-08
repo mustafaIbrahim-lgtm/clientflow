@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Bell, Check, CreditCard, Lock, ShieldCheck, Users } from 'lucide-react'
+import { Bell, Check, CreditCard, Clock, Lock, ShieldCheck, Users, Wallet } from 'lucide-react'
 import * as db from '../../lib/api'
-import { Badge, Empty, Field, Spinner, Stat, fmtDateTime, timeAgo, useToast } from '../../components/ui'
+import { Badge, CopyButton, Empty, Field, Modal, Spinner, Stat, fmtDateTime, timeAgo, useToast } from '../../components/ui'
 import { PLANS, planOf, type PlanId } from '../../lib/types'
 import { useAuth } from '../../lib/auth'
 import { t } from '../../lib/i18n'
@@ -85,6 +85,19 @@ export function Billing() {
   const toast = useToast()
   const plan = planOf(workspace?.plan || 'free')
   const stats = db.analytics()
+  const [cfg, setCfg] = useState<db.PaymentConfig | null>(null)
+  const [reqs, setReqs] = useState<db.PaymentRequest[]>([])
+  const [asking, setAsking] = useState<PlanId | null>(null)
+
+  const load = () => {
+    db.paymentConfigAsync().then(setCfg).catch(() => setCfg(null))
+    db.myPaymentRequestsAsync().then(setReqs).catch(() => setReqs([]))
+  }
+  useEffect(load, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const walletPrice = (id: PlanId) => cfg?.prices?.[id]
+  const pending = reqs.find((r) => r.status === 'pending')
+
   return (
     <>
       <div className="page-head"><div><h1 style={{ fontSize: '1.4rem' }}>{t('Billing & plan')}</h1><p>{t('You are on the {plan} plan.', { plan: t(plan.name) })}</p></div></div>
@@ -92,31 +105,167 @@ export function Billing() {
         <Stat label={t('Clients')} value={`${stats.clients} / ${plan.clients}`} />
         <Stat label={t('Projects')} value={`${stats.projects} / ${plan.projects}`} />
         <Stat label={t('Storage')} value={`${stats.storageMb} / ${plan.storage_mb} MB`} />
-        <Stat label={t('Monthly cost')} value={`$${plan.price}`} detail={t('payment provider not connected')} />
+        <Stat label={t('Monthly cost')} value={plan.price ? `$${plan.price}` : t('Free')} detail={cfg?.enabled ? t('wallet payment') : t('payment provider not connected')} />
       </div>
-      <div className="banner warn" style={{ margin: '18px 0' }}>
-        <CreditCard size={16} />
-        <div><b>{t('Checkout is disabled.')}</b> {t('Plans, limits and usage tracking are real, but no payment provider is connected, so nothing can be charged and no upgrade takes effect until webhooks are verified.')}</div>
-      </div>
-      <div className="price-grid">
-        {PLANS.map((p) => (
-          <div className={`price ${p.id === workspace?.plan ? 'featured' : ''}`} key={p.id}>
-            <h3>{t(p.name)}</h3>
-            <div className="amt">${p.price}<span> {t('/month')}</span></div>
-            <ul>{p.features.map((f) => <li key={f}><Check size={14} />{t(f)}</li>)}</ul>
-            {p.id === workspace?.plan ? <button className="btn secondary block" disabled>{t('Current plan')}</button> : (
-              <button className="btn secondary block" onClick={() => { db.changePlan(p.id as PlanId); refresh(); toast.push(t('Plan recorded as pending payment — no charge made'), 'ok') }}>{t('Switch to {plan}', { plan: t(p.name) })}</button>
-            )}
+
+      {cfg?.enabled ? (
+        <div className="banner info" style={{ margin: '18px 0' }}>
+          <Wallet size={16} />
+          <div>
+            <b>{t('Wallet payment is open.')}</b>{' '}
+            {t('Send the amount to {number} ({name}), then submit the transfer reference below. We confirm it by hand, usually within a few hours, and your plan switches as soon as it is confirmed.', { number: cfg.wallet_number, name: cfg.wallet_name })}
           </div>
-        ))}
+        </div>
+      ) : (
+        <div className="banner warn" style={{ margin: '18px 0' }}>
+          <CreditCard size={16} />
+          <div><b>{t('Checkout is closed for now.')}</b> {t('Card checkout needs a payment provider account. Wallet transfer is built and waiting to be switched on, so no upgrade can be charged or granted yet.')}</div>
+        </div>
+      )}
+
+      {pending && (
+        <div className="card" style={{ marginBottom: 18 }}>
+          <div className="card-body row wrap" style={{ gap: 12 }}>
+            <span className="file-ico"><Clock size={15} /></span>
+            <div className="grow">
+              <div style={{ fontWeight: 650 }}>{t('Payment request under review')}</div>
+              <div className="tiny muted">{t('{plan} · {amount} EGP · reference {ref}', { plan: t(planOf(pending.plan).name), amount: pending.amount_egp, ref: pending.reference })}</div>
+            </div>
+            <span className="badge review">{t('Pending')}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="price-grid">
+        {PLANS.map((p) => {
+          const isCurrent = p.id === workspace?.plan
+          const egp = walletPrice(p.id)
+          return (
+            <div className={`price ${isCurrent ? 'featured' : ''}`} key={p.id}>
+              <h3>{t(p.name)}</h3>
+              <div className="amt">
+                {p.price === 0 ? t('Free') : cfg?.enabled && egp ? <>{egp} <span>EGP {t('/month')}</span></> : <>${p.price}<span> {t('/month')}</span></>}
+              </div>
+              <ul>{p.features.map((f) => <li key={f}><Check size={14} />{t(f)}</li>)}</ul>
+              {isCurrent ? <button className="btn secondary block" disabled>{t('Current plan')}</button>
+                : p.id === 'free' ? <button className="btn secondary block" onClick={() => { db.changePlan('free'); refresh(); toast.push(t('Moved to the Free plan'), 'ok') }}>{t('Switch to {plan}', { plan: t(p.name) })}</button>
+                : cfg?.enabled ? <button className="btn block" disabled={!!pending} onClick={() => setAsking(p.id)}>{pending ? t('A request is already waiting') : t('Pay by wallet')}</button>
+                : <button className="btn secondary block" disabled>{t('Checkout closed')}</button>}
+            </div>
+          )
+        })}
       </div>
+
+      {reqs.length > 0 && (
+        <div className="card" style={{ marginTop: 18 }}>
+          <div className="card-head"><h3>{t('Your payment requests')}</h3></div>
+          <div className="card-body tight">
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>{t('Plan')}</th><th>{t('Amount')}</th><th>{t('Reference')}</th><th>{t('Sent')}</th><th>{t('Status')}</th></tr></thead>
+                <tbody>
+                  {reqs.map((r) => (
+                    <tr key={r.id}>
+                      <td>{t(planOf(r.plan).name)}<span className="tiny muted"> · {t('{n} months', { n: r.months })}</span></td>
+                      <td className="nowrap">{r.amount_egp} EGP</td>
+                      <td className="small" dir="ltr">{r.reference}</td>
+                      <td className="tiny muted nowrap">{fmtDateTime(r.created_at)}</td>
+                      <td>
+                        {r.status === 'approved' ? <span className="badge approved">{t('Confirmed')}</span>
+                          : r.status === 'rejected' ? <span className="badge danger">{t('Rejected')}</span>
+                          : <span className="badge review">{t('Pending')}</span>}
+                        {r.review_note ? <div className="tiny muted">{r.review_note}</div> : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <p className="tiny muted" style={{ marginTop: 14 }}>{t('Prices are shown in Egyptian pounds for wallet transfer. Cancelling is free: tell us before the next period and the plan drops to Free at the end of it.')} <a href="#/legal/refund">{t('Refund & cancellation policy')}</a></p>
+
+      {asking && cfg && (
+        <WalletCheckout
+          planId={asking}
+          cfg={cfg}
+          onClose={() => setAsking(null)}
+          onDone={() => { setAsking(null); load(); refresh() }}
+        />
+      )}
     </>
+  )
+}
+
+function WalletCheckout({ planId, cfg, onClose, onDone }: {
+  planId: PlanId; cfg: db.PaymentConfig; onClose: () => void; onDone: () => void
+}) {
+  const { profile } = useAuth()
+  const toast = useToast()
+  const plan = planOf(planId)
+  const unit = cfg.prices?.[planId] || 0
+  const [months, setMonths] = useState(1)
+  const [senderName, setSenderName] = useState(profile?.full_name || '')
+  const [senderPhone, setSenderPhone] = useState('')
+  const [reference, setReference] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const total = unit * months
+  const instructions = document.documentElement.lang === 'ar' && cfg.instructions_ar ? cfg.instructions_ar : cfg.instructions_en
+
+  const submit = async () => {
+    setBusy(true); setErr('')
+    try {
+      await db.createPaymentRequestAsync({ plan: planId, months, sender_name: senderName, sender_phone: senderPhone, reference, note })
+      toast.push(t('Request sent. We will confirm your transfer.'), 'ok')
+      onDone()
+    } catch (e) {
+      const msg = (e as Error).message
+      setErr(msg === 'manual_payments_closed' ? t('Wallet payment is not open yet.') : msg)
+    } finally { setBusy(false) }
+  }
+
+  return (
+    <Modal
+      title={t('Pay by wallet — {plan}', { plan: t(plan.name) })}
+      onClose={onClose}
+      footer={<>
+        <button className="btn ghost" onClick={onClose} disabled={busy}>{t('Cancel')}</button>
+        <button className="btn" onClick={() => void submit()} disabled={busy || reference.trim().length < 3}>{busy ? <Spinner /> : t('I sent the transfer')}</button>
+      </>}
+    >
+      <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="tiny muted">{t('1. Send this amount')}</div>
+        <div style={{ fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-.02em' }}>{total} <span className="small muted">EGP</span></div>
+        <div className="tiny muted">{t('2. To this wallet number')}</div>
+        <div className="copy-row">
+          <input className="input" readOnly value={cfg.wallet_number} dir="ltr" />
+          <CopyButton value={cfg.wallet_number} />
+        </div>
+        <div className="small">{cfg.wallet_name}</div>
+        {instructions ? <div className="tiny muted">{instructions}</div> : null}
+      </div>
+      <Field label={t('Months')} hint={t('Pay for several months at once if you prefer.')}>
+        <select className="select" value={months} onChange={(e) => setMonths(Number(e.target.value))}>
+          {[1, 3, 6, 12].map((m) => <option key={m} value={m}>{t('{n} months', { n: m })}</option>)}
+        </select>
+      </Field>
+      <Field label={t('Name on the transfer')}><input className="input" value={senderName} onChange={(e) => setSenderName(e.target.value)} /></Field>
+      <Field label={t('Phone you sent from')} hint={t('The wallet number the money left from.')}><input className="input" value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+20 ..." dir="ltr" /></Field>
+      <Field label={t('Transfer reference')} hint={t('The transaction number from the wallet message. We match on this.')}><input className="input" value={reference} onChange={(e) => setReference(e.target.value)} dir="ltr" /></Field>
+      <Field label={t('Note (optional)')}><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      {err && <div className="banner danger"><CreditCard size={15} /><div>{err}</div></div>}
+    </Modal>
   )
 }
 
 export function Admin() {
   const toast = useToast()
   const [data, setData] = useState<db.AdminOverview | null>(null)
+  const [pays, setPays] = useState<db.PaymentRequest[]>([])
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const admin = db.isAdmin()
@@ -124,6 +273,7 @@ export function Admin() {
   const load = () => {
     setErr('')
     db.adminOverviewAsync().then(setData).catch((e: Error) => setErr(e.message))
+    db.adminPaymentRequestsAsync().then(setPays).catch(() => setPays([]))
   }
   useEffect(() => { if (admin) load() }, [admin]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -132,6 +282,11 @@ export function Admin() {
   const setPlan = async (wsId: string, plan: string) => {
     setBusy(true)
     try { await db.setWorkspacePlanAsync(wsId, plan as PlanId); toast.push(t('Plan updated'), 'ok'); load() }
+    catch (e) { toast.push((e as Error).message, 'error') } finally { setBusy(false) }
+  }
+  const review = async (id: string, approve: boolean) => {
+    setBusy(true)
+    try { await db.reviewPaymentRequestAsync(id, approve); toast.push(approve ? t('Payment confirmed') : t('Request rejected'), 'ok'); load() }
     catch (e) { toast.push((e as Error).message, 'error') } finally { setBusy(false) }
   }
   const setSuspended = async (id: string, suspended: boolean) => {
@@ -187,6 +342,48 @@ export function Admin() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+          <div className="card" style={{ marginTop: 18 }}>
+            <div className="card-head">
+              <h3>{t('Payment requests')}</h3>
+              <span className="tiny muted">{t('Confirm wallet transfers by hand. Approving moves the plan.')}</span>
+            </div>
+            <div className="card-body tight">
+              {pays.length === 0 ? (
+                <Empty icon={<Wallet size={18} />} title={t('No payment requests')} body={t('Requests sent from the billing page land here.')} />
+              ) : (
+                <div className="table-wrap">
+                  <table className="table">
+                    <thead><tr><th>{t('Workspace')}</th><th>{t('Plan')}</th><th>{t('Amount')}</th><th>{t('Sender')}</th><th>{t('Reference')}</th><th>{t('Sent')}</th><th>{t('Status')}</th><th /></tr></thead>
+                    <tbody>
+                      {pays.map((r) => (
+                        <tr key={r.id}>
+                          <td><div style={{ fontWeight: 600 }}>{r.workspace || '—'}</div><div className="tiny muted" dir="ltr">{r.email}</div></td>
+                          <td>{t(planOf(r.plan).name)}<span className="tiny muted"> · {t('{n} months', { n: r.months })}</span></td>
+                          <td className="nowrap">{r.amount_egp} EGP</td>
+                          <td className="small"><div>{r.sender_name}</div><div className="tiny muted" dir="ltr">{r.sender_phone}</div></td>
+                          <td className="small" dir="ltr">{r.reference}{r.note ? <div className="tiny muted">{r.note}</div> : null}</td>
+                          <td className="tiny muted nowrap">{fmtDateTime(r.created_at)}</td>
+                          <td>
+                            {r.status === 'approved' ? <span className="badge approved">{t('Confirmed')}</span>
+                              : r.status === 'rejected' ? <span className="badge danger">{t('Rejected')}</span>
+                              : <span className="badge review">{t('Pending')}</span>}
+                          </td>
+                          <td style={{ textAlign: 'end' }}>
+                            {r.status === 'pending' && (
+                              <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                                <button className="btn sm" disabled={busy} onClick={() => void review(r.id, true)}>{t('Confirm')}</button>
+                                <button className="btn ghost sm" disabled={busy} onClick={() => void review(r.id, false)}>{t('Reject')}</button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
           <p className="tiny muted" style={{ marginTop: 14 }}>{t('Private client files are not listed here on purpose. Admin sees counts and account state only.')}</p>

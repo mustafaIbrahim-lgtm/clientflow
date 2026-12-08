@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight, BadgeCheck, Bell, Check, FileStack, FolderKanban, Globe2, LayoutDashboard,
@@ -5,6 +6,7 @@ import {
 } from 'lucide-react'
 import { PLANS } from '../lib/types'
 import { LangToggle, t } from '../lib/i18n'
+import * as db from '../lib/api'
 
 export function Brand({ to = '/' }: { to?: string }) {
   return (
@@ -50,6 +52,7 @@ function MktFooter() {
           <Link to="/faq">{t('FAQ')}</Link>
           <Link to="/legal/terms">{t('Terms')}</Link>
           <Link to="/legal/privacy">{t('Privacy')}</Link>
+          <Link to="/legal/refund">{t('Refund policy')}</Link>
         </div>
       </div>
       <div className="mkt-footer-inner" style={{ marginTop: 18 }}>
@@ -341,6 +344,42 @@ export function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
               </div>
             )}
           </div>
+        </div>
+      </section>
+    </MarketingLayout>
+  )
+}
+
+export function Refund() {
+  const [cfg, setCfg] = useState<db.PaymentConfig | null>(null)
+  useEffect(() => { db.paymentConfigAsync().then(setCfg).catch(() => setCfg(null)) }, [])
+  const open = Boolean(cfg?.enabled && cfg?.wallet_number)
+  return (
+    <MarketingLayout>
+      <section className="mkt-section">
+        <div className="mkt-inner" style={{ maxWidth: 760 }}>
+          <span className="badge danger">{t('Placeholder — requires legal review')}</span>
+          <h1 style={{ fontSize: '2rem', margin: '14px 0 6px' }}>{t('Refund & cancellation policy')}</h1>
+          <p className="muted small">{t('Draft for the MVP. Not legal advice and not reviewed by a lawyer. Replace before taking paying customers.')}</p>
+          <div className="card card-pad" style={{ marginTop: 18 }}>
+            <div className="stack" style={{ gap: 14 }}>
+              <div><h4>{t('1. What you pay for')}</h4><p className="small muted">{t('Paid plans are billed in Egyptian pounds for the period you choose: one month or several months in advance. The plan limits and the price for each plan are shown on the pricing page and on the billing page before you pay.')}</p></div>
+              <div><h4>{t('2. How a wallet payment works')}</h4><p className="small muted">{t('You send the amount to the wallet number shown on your billing page, then submit the transfer reference. We match the transfer by hand and switch your plan when it is confirmed, usually within a few hours and at most two working days. No card is stored and nothing is charged automatically.')}</p></div>
+              <div><h4>{t('3. Cancelling')}</h4><p className="small muted">{t('You can cancel at any time and it costs nothing. The paid plan stays active until the end of the period you already paid for, then the workspace drops to the Free plan. Your data stays, and the Free plan limits apply.')}</p></div>
+              <div><h4>{t('4. Refunds')}</h4><p className="small muted">{t('First payment: ask within 7 days of activation and you get a full refund, no questions asked. After 7 days there is no refund for the current month. If you paid for several months in advance, the remaining full months are refunded when you ask before they start.')}</p></div>
+              <div><h4>{t('5. Wrong or duplicate transfers')}</h4><p className="small muted">{t('A transfer sent to a different number than the one shown on the billing page cannot be matched and cannot be recovered by us. If you send twice for the same period, the extra amount is refunded in full.')}</p></div>
+              <div><h4>{t('6. How long a refund takes')}</h4><p className="small muted">{t('Refunds go back to the wallet number the money came from, normally within 14 days of approval.')}</p></div>
+              <div>
+                <h4>{t('7. How to ask')}</h4>
+                <p className="small muted">
+                  {open
+                    ? t('Send your request to the same wallet number you paid ({number}) from the phone you used, and include the workspace email and the transfer reference.', { number: cfg?.wallet_number || '' })
+                    : t('Payments are not open yet. This policy takes effect on the day wallet payments open, and the contact details will be shown here and on the billing page at that point.')}
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="tiny muted" style={{ marginTop: 14 }}><Link to="/legal/terms">{t('Terms of Service')}</Link></p>
         </div>
       </section>
     </MarketingLayout>

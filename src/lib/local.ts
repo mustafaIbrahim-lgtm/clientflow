@@ -4,7 +4,8 @@
 import { PLANS, planOf } from './types'
 import type {
   ActivityLog, Approval, Client, DB, Feedback, FileVersion, Invite, LocalUser, Notification,
-  PlanId, Profile, Project, ProjectFile, ProjectStatus, Subscription, UsageEvent, Workspace,
+  PaymentConfig, PaymentRequest, PaymentRequestInput, PlanId, Profile, Project, ProjectFile, ProjectStatus,
+  Subscription, UsageEvent, Workspace,
 } from './types'
 import { deleteBlob, getBlob, putBlob } from './idb'
 
@@ -488,3 +489,82 @@ export async function portalFileUrl(token: string, versionArg: { id: string; sto
 export const adminOverviewAsync = async () => adminOverview()
 export async function setUserSuspendedAsync(userId: string, suspended: boolean) { setUserSuspended(userId, suspended) }
 export async function setWorkspacePlanAsync(workspaceId: string, plan: PlanId) { setWorkspacePlan(workspaceId, plan) }
+
+// ---------- manual wallet payments (demo mode) ----------
+// Demo mode has no server, so the wallet here is a clearly labelled sample: the
+// flow is fully walkable (submit, then approve from the admin panel) and the
+// instructions say out loud that no money is collected.
+const PAY_KEY = 'clientflow.payments.v1'
+const DEMO_PRICES: Partial<Record<PlanId, number>> = { starter: 450, pro: 950, agency: 1950 }
+
+function readPayments(): PaymentRequest[] {
+  try {
+    const raw = localStorage.getItem(PAY_KEY)
+    return raw ? (JSON.parse(raw) as PaymentRequest[]) : []
+  } catch { return [] }
+}
+function writePayments(rows: PaymentRequest[]) { localStorage.setItem(PAY_KEY, JSON.stringify(rows)) }
+
+export async function paymentConfigAsync(): Promise<PaymentConfig> {
+  return {
+    enabled: true,
+    currency: 'EGP',
+    method: 'vodafone_cash',
+    wallet_number: '01000000000',
+    wallet_name: 'ClientFlow demo wallet',
+    instructions_ar: 'ده رقم محفظة تجريبي في وضع العرض المحلي — مفيش فلوس بتتحول ولا بتتحصل.',
+    instructions_en: 'This is a sample wallet in local demo mode. No money is collected.',
+    prices: DEMO_PRICES,
+  }
+}
+
+export async function myPaymentRequestsAsync(): Promise<PaymentRequest[]> {
+  const ws = currentWorkspace(); if (!ws) return []
+  return readPayments().filter((r) => r.workspace_id === ws.id)
+}
+
+export async function createPaymentRequestAsync(input: PaymentRequestInput) {
+  const ws = currentWorkspace(); const p = currentProfile()
+  if (!ws || !p) throw new Error('Sign in first.')
+  if (String(input.reference || '').trim().length < 3) throw new Error('A transfer reference is required.')
+  const months = Math.min(12, Math.max(1, input.months || 1))
+  const price = DEMO_PRICES[input.plan]
+  if (!price) throw new Error('Pick a paid plan.')
+  const rows = readPayments()
+  rows.unshift({
+    id: uid('pay'), workspace_id: ws.id, created_by: p.id, plan: input.plan, months,
+    amount_egp: price * months, status: 'pending', reference: input.reference.trim(),
+    created_at: now(), sender_name: input.sender_name, sender_phone: input.sender_phone, note: input.note,
+  })
+  writePayments(rows)
+  notify('Payment request received', 'We are checking your transfer. Your plan changes as soon as it is confirmed.', 'system')
+  return { ok: true, amount_egp: price * months, months }
+}
+
+export async function adminPaymentRequestsAsync(): Promise<PaymentRequest[]> {
+  const db = readDb()
+  return readPayments().map((r) => ({
+    ...r,
+    workspace: db.workspaces.find((w) => w.id === r.workspace_id)?.name || '—',
+    email: db.profiles.find((pr) => pr.id === r.created_by)?.email,
+  }))
+}
+
+export async function reviewPaymentRequestAsync(id: string, approve: boolean, note = '') {
+  const rows = readPayments()
+  const row = rows.find((r) => r.id === id)
+  if (!row) throw new Error('Request not found.')
+  if (row.status !== 'pending') throw new Error('This request was already reviewed.')
+  row.status = approve ? 'approved' : 'rejected'
+  row.reviewed_at = now()
+  row.review_note = note
+  writePayments(rows)
+  if (approve) {
+    mutate((db) => {
+      const w = db.workspaces.find((x) => x.id === row.workspace_id)
+      if (w) w.plan = row.plan
+      const s = db.subscriptions.find((x) => x.workspace_id === row.workspace_id)
+      if (s) { s.plan = row.plan; s.status = 'active'; s.provider = 'manual_vodafone_cash' }
+    })
+  }
+}

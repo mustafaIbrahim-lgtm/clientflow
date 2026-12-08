@@ -1,7 +1,7 @@
 // Supabase backend. Reads come from an in-memory cache hydrated at sign-in so the UI stays
 // synchronous; writes are optimistic and mirrored to Postgres (RLS enforced server-side).
 import { createClient as createSbClient } from '@supabase/supabase-js'
-import { PLANS, planOf, type AdminOverview } from './types'
+import { PLANS, planOf, type AdminOverview, type PaymentConfig, type PaymentRequest, type PaymentRequestInput } from './types'
 import type {
   ActivityLog, Approval, Client, Feedback, FileVersion, Invite, Notification, PlanId, Profile, Project,
   ProjectFile, ProjectStatus, Subscription, UsageEvent, Workspace,
@@ -459,4 +459,53 @@ async function functionError(error: unknown): Promise<string> {
     if (body?.error) return String(body.error)
   } catch { /* body was not JSON */ }
   return anyErr.message || 'Request failed'
+}
+
+// ---------- manual wallet payments ----------
+// Everything money-shaped happens in Postgres: the browser asks for a request,
+// the server reads the price and the wallet number from app_settings, and only
+// a platform admin approval moves the plan.
+
+export async function paymentConfigAsync(): Promise<PaymentConfig> {
+  const { data, error } = await sb.rpc('payment_config')
+  if (error) throw new Error(error.message)
+  return data as PaymentConfig
+}
+
+export async function myPaymentRequestsAsync(): Promise<PaymentRequest[]> {
+  const { data, error } = await sb.rpc('payment_requests_mine')
+  if (error) throw new Error(error.message)
+  return (data as PaymentRequest[]) || []
+}
+
+export async function createPaymentRequestAsync(input: PaymentRequestInput) {
+  const { data, error } = await sb.rpc('payment_request_create', {
+    p_plan: input.plan,
+    p_months: input.months,
+    p_sender_name: input.sender_name,
+    p_sender_phone: input.sender_phone,
+    p_reference: input.reference,
+    p_note: input.note,
+  })
+  if (error) throw new Error(error.message)
+  const res = data as { error?: string; ok?: boolean; amount_egp?: number; months?: number }
+  if (res?.error) throw new Error(res.error)
+  await hydrate()
+  return res
+}
+
+export async function adminPaymentRequestsAsync(): Promise<PaymentRequest[]> {
+  const { data, error } = await sb.rpc('admin_payment_requests')
+  if (error) throw new Error(error.message)
+  const res = data as PaymentRequest[] | { error?: string }
+  if (!Array.isArray(res)) throw new Error((res as { error?: string })?.error || 'Could not load payment requests')
+  return res
+}
+
+export async function reviewPaymentRequestAsync(id: string, approve: boolean, note = '') {
+  const { data, error } = await sb.rpc('admin_review_payment_request', { p_id: id, p_approve: approve, p_note: note })
+  if (error) throw new Error(error.message)
+  const res = data as { error?: string }
+  if (res?.error) throw new Error(res.error)
+  await hydrate()
 }
