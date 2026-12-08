@@ -330,7 +330,7 @@ export function Legal({ kind }: { kind: 'terms' | 'privacy' }) {
               <div className="stack" style={{ gap: 14 }}>
                 <div><h4>{t('1. The service')}</h4><p className="small muted">{t('ClientFlow provides a client portal for project delivery, feedback and approvals. You are responsible for the content you upload and for having the rights to share it.')}</p></div>
                 <div><h4>{t('2. Accounts')}</h4><p className="small muted">{t('You must provide accurate details and keep your password safe. You are responsible for activity under your account.')}</p></div>
-                <div><h4>{t('3. Plans and payment')}</h4><p className="small muted">{t('Plan limits are enforced in the application. No payment provider is connected in this version, so no charge can be made.')}</p></div>
+                <div><h4>{t('3. Plans and payment')}</h4><p className="small muted">{t('Plan limits are enforced in the application. Payment is by manual wallet transfer: a plan changes only after an admin confirms your transfer. No card is charged automatically. See the refund and cancellation policy.')}</p></div>
                 <div><h4>{t('4. Acceptable use')}</h4><p className="small muted">{t('No unlawful content, no attempts to access another workspace, no automated abuse of the service.')}</p></div>
                 <div><h4>{t('5. Termination')}</h4><p className="small muted">{t('You may delete your projects at any time. We may suspend accounts that abuse the service.')}</p></div>
               </div>

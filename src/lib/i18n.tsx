@@ -253,8 +253,8 @@ const AR: Record<string, string> = {
   'You must provide accurate details and keep your password safe. You are responsible for activity under your account.':
     'يجب تقديم بيانات صحيحة والحفاظ على سرية كلمة المرور، وأنت مسؤول عن النشاط الجاري على حسابك.',
   '3. Plans and payment': '٣. الخطط والدفع',
-  'Plan limits are enforced in the application. No payment provider is connected in this version, so no charge can be made.':
-    'حدود الخطط مطبقة داخل التطبيق. ولا يوجد مزوّد دفع مربوط في هذه النسخة، فلا يمكن الخصم.',
+  'Plan limits are enforced in the application. Payment is by manual wallet transfer: a plan changes only after an admin confirms your transfer. No card is charged automatically. See the refund and cancellation policy.':
+    'حدود الخطط مطبقة داخل التطبيق. الدفع بتحويل يدوي على المحفظة: الخطة بتتغير بس بعد ما الإدارة تأكد التحويل بتاعك، ومفيش أي خصم أوتوماتيك من كارت. راجع سياسة الاسترجاع والإلغاء.',
   '4. Acceptable use': '٤. الاستخدام المقبول',
   'No unlawful content, no attempts to access another workspace, no automated abuse of the service.':
     'لا محتوى مخالف للقانون، ولا محاولات للوصول إلى مساحة عمل أخرى، ولا إساءة آلية للخدمة.',
