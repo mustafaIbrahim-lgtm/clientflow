@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bell, Check, CreditCard, Clock, Lock, ShieldCheck, Users, Wallet } from 'lucide-react'
 import * as db from '../../lib/api'
 import { Badge, CopyButton, Empty, Field, Modal, Spinner, Stat, fmtDateTime, timeAgo, useToast } from '../../components/ui'
@@ -97,26 +97,28 @@ export function Billing() {
 
   const walletPrice = (id: PlanId) => cfg?.prices?.[id]
   const pending = reqs.find((r) => r.status === 'pending')
-  const pendingId = pending?.id || null
 
   // While a transfer is waiting, the confirmation lands server-side with no
   // push channel behind it (no email provider connected), so the page checks
   // again on its own instead of asking the client to reload.
+  //
+  // The pending id is read from a ref, not from the effect's dependencies: the
+  // first check that sees "approved" also clears the pending state, and an
+  // effect keyed on it would be torn down before it could reload the plan.
+  const pendingRef = useRef<string | null>(null)
+  pendingRef.current = pending?.id || null
   useEffect(() => {
-    if (!pendingId) return
-    let alive = true
     let busy = false
     const tick = async () => {
-      if (busy || document.visibilityState === 'hidden') return
+      const pendingId = pendingRef.current
+      if (!pendingId || busy || document.visibilityState === 'hidden') return
       busy = true
       try {
         const rows = await db.myPaymentRequestsAsync()
-        if (!alive) return
-        setReqs(rows)
         const row = rows.find((r) => r.id === pendingId)
+        setReqs(rows)
         if (row && row.status !== 'pending') {
           await db.refreshAll()
-          if (!alive) return
           refresh()
           toast.push(
             row.status === 'approved'
@@ -131,8 +133,8 @@ export function Billing() {
     const id = window.setInterval(() => void tick(), 15000)
     const onVisible = () => { if (document.visibilityState === 'visible') void tick() }
     document.addEventListener('visibilitychange', onVisible)
-    return () => { alive = false; window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
-  }, [pendingId]) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
