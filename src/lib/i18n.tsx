@@ -614,6 +614,9 @@ const AR: Record<string, string> = {
   'Transfer reference': 'رقم عملية التحويل',
   'The transaction number from the wallet message. We match on this.': 'رقم العملية اللي في رسالة المحفظة. إحنا بنطابق عليه.',
   'Request sent. We will confirm your transfer.': 'تم إرسال الطلب. هنأكد التحويل.',
+  'This page refreshes by itself until the confirmation arrives.': 'الصفحة دي بتتحدّث لوحدها لحد ما التأكيد يوصل.',
+  'Transfer confirmed. You are now on the {plan} plan.': 'تم تأكيد التحويل. خطتك دلوقتي {plan}.',
+  'Your payment request was rejected. The note is in your requests list below.': 'طلب الدفع اترفض. السبب مكتوب في قائمة طلباتك تحت.',
   'Wallet payment is not open yet.': 'الدفع بالمحفظة لسه مفتوحش.',
 
   // ---- admin: payment requests ----
@@ -624,6 +627,10 @@ const AR: Record<string, string> = {
   Sender: 'المُحوِّل',
   Reject: 'رفض',
   'Payment confirmed': 'تم تأكيد الدفع',
+  '{n} waiting for confirmation': '{n} مستني تأكيدك',
+  'Confirm a wallet transfer below and the workspace plan moves at once.': 'أكّد تحويل المحفظة من تحت وخطة مساحة العمل بتتغير على طول.',
+  'This list refreshes by itself every few seconds.': 'القائمة دي بتتحدّث لوحدها كل كام ثانية.',
+  'New payment request from {workspace}': 'طلب دفع جديد من {workspace}',
   'Request rejected': 'تم رفض الطلب',
 
   // ---- refund policy page ----

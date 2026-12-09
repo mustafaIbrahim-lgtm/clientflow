@@ -1,7 +1,7 @@
 // Supabase backend. Reads come from an in-memory cache hydrated at sign-in so the UI stays
 // synchronous; writes are optimistic and mirrored to Postgres (RLS enforced server-side).
 import { createClient as createSbClient } from '@supabase/supabase-js'
-import { PLANS, planOf, type AdminOverview, type PaymentConfig, type PaymentRequest, type PaymentRequestInput } from './types'
+import { PLANS, planOf, type AdminOverview, type PaymentAlerts, type PaymentConfig, type PaymentRequest, type PaymentRequestInput } from './types'
 import type {
   ActivityLog, Approval, Client, Feedback, FileVersion, Invite, Notification, PlanId, Profile, Project,
   ProjectFile, ProjectStatus, Subscription, UsageEvent, Workspace,
@@ -508,4 +508,13 @@ export async function reviewPaymentRequestAsync(id: string, approve: boolean, no
   const res = data as { error?: string }
   if (res?.error) throw new Error(res.error)
   await hydrate()
+}
+
+/** Counts for the admin sidebar: how many transfers are waiting. */
+export async function adminPaymentAlertsAsync(): Promise<PaymentAlerts> {
+  const { data, error } = await sb.rpc('admin_payment_alerts')
+  if (error) throw new Error(error.message)
+  const res = data as PaymentAlerts | { error?: string }
+  if (!res || (res as { error?: string }).error) throw new Error((res as { error?: string })?.error || 'Could not load payment alerts')
+  return res as PaymentAlerts
 }

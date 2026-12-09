@@ -97,6 +97,42 @@ export function Billing() {
 
   const walletPrice = (id: PlanId) => cfg?.prices?.[id]
   const pending = reqs.find((r) => r.status === 'pending')
+  const pendingId = pending?.id || null
+
+  // While a transfer is waiting, the confirmation lands server-side with no
+  // push channel behind it (no email provider connected), so the page checks
+  // again on its own instead of asking the client to reload.
+  useEffect(() => {
+    if (!pendingId) return
+    let alive = true
+    let busy = false
+    const tick = async () => {
+      if (busy || document.visibilityState === 'hidden') return
+      busy = true
+      try {
+        const rows = await db.myPaymentRequestsAsync()
+        if (!alive) return
+        setReqs(rows)
+        const row = rows.find((r) => r.id === pendingId)
+        if (row && row.status !== 'pending') {
+          await db.refreshAll()
+          if (!alive) return
+          refresh()
+          toast.push(
+            row.status === 'approved'
+              ? t('Transfer confirmed. You are now on the {plan} plan.', { plan: t(planOf(row.plan).name) })
+              : t('Your payment request was rejected. The note is in your requests list below.'),
+            row.status === 'approved' ? 'ok' : 'error',
+          )
+        }
+      } catch { /* keep the page as it is; the next check retries */ }
+      finally { busy = false }
+    }
+    const id = window.setInterval(() => void tick(), 15000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void tick() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { alive = false; window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
+  }, [pendingId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -130,6 +166,7 @@ export function Billing() {
             <div className="grow">
               <div style={{ fontWeight: 650 }}>{t('Payment request under review')}</div>
               <div className="tiny muted">{t('{plan} · {amount} EGP · reference {ref}', { plan: t(planOf(pending.plan).name), amount: pending.amount_egp, ref: pending.reference })}</div>
+              <div className="tiny muted">{t('This page refreshes by itself until the confirmation arrives.')}</div>
             </div>
             <span className="badge review">{t('Pending')}</span>
           </div>
@@ -277,6 +314,30 @@ export function Admin() {
   }
   useEffect(() => { if (admin) load() }, [admin]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Requests arrive while the panel is open, so the list keeps itself current.
+  // Nothing pushes to the browser (no email or realtime channel is wired), so a
+  // short poll is the whole mechanism.
+  useEffect(() => {
+    if (!admin) return
+    let alive = true
+    let busy = false
+    const tick = async () => {
+      if (busy || document.visibilityState === 'hidden') return
+      busy = true
+      try {
+        const rows = await db.adminPaymentRequestsAsync()
+        if (alive) setPays(rows)
+      } catch { /* next check retries */ }
+      finally { busy = false }
+    }
+    const id = window.setInterval(() => void tick(), 20000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void tick() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { alive = false; window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
+  }, [admin]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pendingCount = pays.filter((r) => r.status === 'pending').length
+
   if (!admin) return <Empty icon={<ShieldCheck size={20} />} title={t('Admins only')} body={t('This panel is limited to the platform administrator.')} />
 
   const setPlan = async (wsId: string, plan: string) => {
@@ -302,6 +363,12 @@ export function Admin() {
         <div className="row"><Badge tone="approved">{t('Administrator')}</Badge>{busy && <Spinner dark />}</div>
       </div>
       {err && <div className="banner danger" style={{ marginBottom: 16 }}><ShieldCheck size={16} /><div>{err}</div></div>}
+      {pendingCount > 0 && (
+        <div className="banner warn" style={{ marginBottom: 16 }}>
+          <Wallet size={16} />
+          <div><b>{t('{n} waiting for confirmation', { n: pendingCount })}</b> {t('Confirm a wallet transfer below and the workspace plan moves at once.')}</div>
+        </div>
+      )}
       {!data ? <div className="center" style={{ padding: 40 }}><Spinner dark /></div> : (
         <>
           <div className="stat-grid">
@@ -347,7 +414,7 @@ export function Admin() {
           <div className="card" style={{ marginTop: 18 }}>
             <div className="card-head">
               <h3>{t('Payment requests')}</h3>
-              <span className="tiny muted">{t('Confirm wallet transfers by hand. Approving moves the plan.')}</span>
+              <span className="tiny muted">{t('Confirm wallet transfers by hand. Approving moves the plan.')} {t('This list refreshes by itself every few seconds.')}</span>
             </div>
             <div className="card-body tight">
               {pays.length === 0 ? (

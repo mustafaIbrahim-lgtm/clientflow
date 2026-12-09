@@ -52,7 +52,8 @@ export const myPaymentRequestsAsync = impl.myPaymentRequestsAsync as () => Promi
 export const createPaymentRequestAsync = impl.createPaymentRequestAsync
 export const adminPaymentRequestsAsync = impl.adminPaymentRequestsAsync as () => Promise<import('./types').PaymentRequest[]>
 export const reviewPaymentRequestAsync = impl.reviewPaymentRequestAsync
-export type { PaymentConfig, PaymentRequest, PaymentRequestInput } from './types'
+export const adminPaymentAlertsAsync = impl.adminPaymentAlertsAsync as () => Promise<import('./types').PaymentAlerts>
+export type { PaymentAlerts, PaymentConfig, PaymentRequest, PaymentRequestInput } from './types'
 export const changePlan = impl.changePlan
 export const seedDemoData = impl.seedDemoData
 export const log = impl.log

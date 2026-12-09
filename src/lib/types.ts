@@ -228,6 +228,15 @@ export interface PaymentRequest {
   email?: string
 }
 
+/** Counts only: what the admin sidebar needs to show work waiting. */
+export interface PaymentAlerts {
+  pending: number
+  amount_egp: number
+  newest_at: string | null
+  newest_workspace: string | null
+  newest_plan: string | null
+}
+
 export interface PaymentRequestInput {
   plan: PlanId
   months: number

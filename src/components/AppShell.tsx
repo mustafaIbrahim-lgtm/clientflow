@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Bell, CreditCard, FolderKanban, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users, X, ChartNoAxesColumn,
@@ -30,6 +30,35 @@ export function AppShell() {
   const unread = db.listNotifications().filter((n) => !n.read).length
   const admin = db.isAdmin()
 
+  // Admin only: how many wallet transfers are waiting. This is the panel's own
+  // notification, since no email provider is connected. Counts only, and it
+  // polls a small server function rather than the request rows.
+  const [waiting, setWaiting] = useState<number | null>(null)
+  const seenAt = useRef<number | null>(null)
+  useEffect(() => {
+    if (!admin) { setWaiting(null); seenAt.current = null; return }
+    let alive = true
+    const tick = async () => {
+      if (document.visibilityState === 'hidden') return
+      try {
+        const a = await db.adminPaymentAlertsAsync()
+        if (!alive) return
+        setWaiting(a.pending)
+        const at = a.newest_at ? Date.parse(a.newest_at) : 0
+        if (seenAt.current === null) seenAt.current = at
+        else if (at > seenAt.current) {
+          seenAt.current = at
+          toast.push(t('New payment request from {workspace}', { workspace: a.newest_workspace || '—' }), 'info')
+        }
+      } catch { /* next check retries */ }
+    }
+    void tick()
+    const id = window.setInterval(() => void tick(), 45000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void tick() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { alive = false; window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible) }
+  }, [admin]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => { setOpen(false) }, [loc.pathname])
 
   const doSignOut = () => { signOut(); toast.push(t('Signed out'), 'ok'); nav('/') }
@@ -58,6 +87,7 @@ export function AppShell() {
           {admin && (
             <NavLink to="/app/admin" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <ShieldCheck size={17} />{t('Admin panel')}
+              {waiting !== null && waiting > 0 && <span className="count">{waiting}</span>}
             </NavLink>
           )}
         </nav>

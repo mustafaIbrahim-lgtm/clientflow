@@ -4,7 +4,7 @@
 import { PLANS, planOf } from './types'
 import type {
   ActivityLog, Approval, Client, DB, Feedback, FileVersion, Invite, LocalUser, Notification,
-  PaymentConfig, PaymentRequest, PaymentRequestInput, PlanId, Profile, Project, ProjectFile, ProjectStatus,
+  PaymentAlerts, PaymentConfig, PaymentRequest, PaymentRequestInput, PlanId, Profile, Project, ProjectFile, ProjectStatus,
   Subscription, UsageEvent, Workspace,
 } from './types'
 import { deleteBlob, getBlob, putBlob } from './idb'
@@ -566,5 +566,18 @@ export async function reviewPaymentRequestAsync(id: string, approve: boolean, no
       const s = db.subscriptions.find((x) => x.workspace_id === row.workspace_id)
       if (s) { s.plan = row.plan; s.status = 'active'; s.provider = 'manual_vodafone_cash' }
     })
+  }
+}
+
+export async function adminPaymentAlertsAsync(): Promise<PaymentAlerts> {
+  const db = readDb()
+  const pending = readPayments().filter((r) => r.status === 'pending')
+  const newest = pending.slice().sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0]
+  return {
+    pending: pending.length,
+    amount_egp: pending.reduce((sum, r) => sum + r.amount_egp, 0),
+    newest_at: newest?.created_at || null,
+    newest_workspace: newest ? db.workspaces.find((w) => w.id === newest.workspace_id)?.name || null : null,
+    newest_plan: newest?.plan || null,
   }
 }
