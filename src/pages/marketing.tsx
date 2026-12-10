@@ -68,6 +68,7 @@ export function MarketingLayout({ children }: { children: React.ReactNode }) {
       <MktNav />
       <main>{children}</main>
       <MktFooter />
+      <MobileCta />
     </div>
   )
 }
@@ -84,6 +85,20 @@ const FEATURES = [
   { icon: <ShieldCheck size={19} />, title: 'Built to be safe', body: 'Row level security on every record, server-side validation, rate limits and audit logs.' },
 ]
 
+// Wallet prices in Egyptian pounds. These mirror app_settings in the database;
+// the billing page inside the app reads the live value, so a price change has to
+// be made in both places.
+const EGP: Record<string, number> = { starter: 450, pro: 950, agency: 1950 }
+
+function MobileCta() {
+  return (
+    <div className="mobile-cta">
+      <Link className="btn" to="/register">{t('Start free — no card')}</Link>
+      <Link className="btn secondary" to="/pricing">{t('Pricing')}</Link>
+    </div>
+  )
+}
+
 export function Landing() {
   return (
     <MarketingLayout>
@@ -97,7 +112,7 @@ export function Landing() {
               <Link className="btn lg" to="/register">{t('Start free — no card')} <ArrowRight size={16} className="flip-rtl" /></Link>
               <Link className="btn secondary lg" to="/login">{t('Sign in')}</Link>
             </div>
-            <p className="hero-note">{t('Free plan: 3 clients, 3 active projects, unlimited feedback. Paid plans from $9/month.')}</p>
+            <p className="hero-note">{t('Free plan: 3 clients, 3 active projects, unlimited feedback. Paid plans from {price} EGP per month, paid by wallet transfer — no card.', { price: EGP.starter })}</p>
           </div>
           <div className="hero-visual" aria-hidden="true">
             <div className="hv-bar"><span className="hv-dot" /><span className="hv-dot" /><span className="hv-dot" /><span className="tiny muted" style={{ marginInlineStart: 8 }}>northwind.clientflow.app</span></div>
@@ -172,23 +187,97 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="mkt-section alt">
+      <section className="mkt-section" id="compare">
+        <div className="mkt-inner">
+          <div className="section-head">
+            <h2>{t('Why not just WhatsApp and Drive?')}</h2>
+            <p>{t('They are free and everyone has them. The cost shows up later, when nobody can find which version the client approved.')}</p>
+          </div>
+          <div className="table-wrap">
+            <table className="table compare">
+              <thead>
+                <tr><th>{t('The thing that goes wrong')}</th><th>{t('WhatsApp + Drive')}</th><th>{t('ClientFlow')}</th></tr>
+              </thead>
+              <tbody>
+                {[
+                  ['Which version did they approve?', 'Scroll the chat until you find it', 'One approved version, stored with the name and the time'],
+                  ['Client feedback', 'Voice notes and screenshots of the timeline', 'A comment pinned to the exact second of the video'],
+                  ['Client access', 'A shared folder with everything in it', 'One private link per client, showing only their project'],
+                  ['Proof of approval', 'A thumbs up somewhere in the chat', 'A record you can open months later'],
+                ].map(([a, b, c]) => (
+                  <tr key={a}>
+                    <td style={{ fontWeight: 600 }}>{t(a)}</td>
+                    <td className="small muted">{t(b)}</td>
+                    <td className="small"><span className="ok-mark"><Check size={13} /></span>{t(c)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="mkt-section alt" id="portal">
+        <div className="mkt-inner hero-inner" style={{ alignItems: 'center' }}>
+          <div>
+            <h2>{t('What your client actually sees')}</h2>
+            <p className="muted" style={{ marginTop: 10 }}>{t('No account, no app to install, no password. One link opens on any phone.')}</p>
+            <ul className="tick-list">
+              {[
+                'The project, its files and every version, side by side',
+                'A comment box pinned to the second they mean',
+                'One approve button, and the record is written',
+                'Only their project — nothing else in the workspace',
+              ].map((x) => <li key={x}><Check size={15} />{t(x)}</li>)}
+            </ul>
+            <div className="hero-actions">
+              <Link className="btn" to="/register">{t('Start free — no card')} <ArrowRight size={15} className="flip-rtl" /></Link>
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="hv-bar"><span className="hv-dot" /><span className="hv-dot" /><span className="hv-dot" /><span className="tiny muted" style={{ marginInlineStart: 8 }}>clientflow.app/p/9f2c</span></div>
+            <div className="hv-body">
+              <div className="row-between"><strong style={{ fontSize: '.95rem' }}>{t('Northwind launch film')}</strong><span className="badge review">{t('In review')}</span></div>
+              <div className="tiny muted">{t('For Layla at Northwind Studio')}</div>
+              <div className="hv-row">
+                <span className="hv-thumb">v3</span>
+                <div className="grow"><div style={{ fontSize: '.85rem', fontWeight: 600 }}>launch-film-v3.mp4</div><div className="tiny muted">{t('Uploaded today')}</div></div>
+                <span className="btn sm">{t('Approve v3')}</span>
+              </div>
+              <div className="hv-row" style={{ alignItems: 'flex-start' }}>
+                <span className="hv-thumb">14s</span>
+                <div className="grow"><div style={{ fontSize: '.85rem', fontWeight: 600 }}>{t('Can we hold the logo two seconds longer?')}</div><div className="tiny muted">{t('Layla · pinned to 00:14')}</div></div>
+              </div>
+              <div className="hv-row">
+                <span className="hv-thumb">✓</span>
+                <div className="grow"><div style={{ fontSize: '.85rem', fontWeight: 600 }}>{t('v2 approved')}</div><div className="tiny muted">{t('By Layla, 3 Dec 2026')}</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mkt-section">
         <div className="mkt-inner">
           <div className="section-head">
             <h2>{t('Pricing that starts at zero')}</h2>
-            <p>{t('Start on Free, upgrade when the client list grows. Prices are placeholders for testing, not market-validated.')}</p>
+            <p>{t('Start on Free, upgrade when the client list grows. Paid plans are paid by wallet transfer, confirmed by hand, usually within a few hours.')}</p>
           </div>
           <div className="price-grid">
             {PLANS.map((p) => (
               <div className={`price ${p.id === 'pro' ? 'featured' : ''}`} key={p.id}>
                 {p.id === 'pro' && <span className="tag">{t('Most popular')}</span>}
                 <h3>{t(p.name)}</h3>
-                <div className="amt">${p.price}<span> {t('/month')}</span></div>
+                <div className="amt">{p.price === 0 ? t('Free') : <>{EGP[p.id]} <span>EGP {t('/month')}</span></>}</div>
                 <ul>{p.features.map((f) => <li key={f}><Check size={14} />{t(f)}</li>)}</ul>
                 <Link className={`btn ${p.id === 'pro' ? '' : 'secondary'} block`} to="/register">{t('Start with {plan}', { plan: t(p.name) })}</Link>
               </div>
             ))}
           </div>
+          <p className="tiny muted" style={{ marginTop: 16 }}>
+            {t('Prices are in Egyptian pounds. Payment is a wallet transfer confirmed by hand, and cancelling is free — the plan drops to Free at the end of the period you paid for.')}{' '}
+            <Link to="/legal/refund">{t('Refund & cancellation policy')}</Link>
+          </p>
         </div>
       </section>
 
@@ -244,11 +333,11 @@ export function Features() {
             ))}
           </div>
           <div className="card card-pad" style={{ marginTop: 26 }}>
-            <h3>{t('What is not live yet')}</h3>
+            <h3>{t('Before you pay, three straight answers')}</h3>
             <div className="stack" style={{ marginTop: 10 }}>
-              <div className="banner warn"><Wallet size={16} /><div><b>{t('Paid subscriptions')}</b> {t('— the billing architecture, plans, limits and usage tracking are built. No payment provider is connected, so nothing is ever charged and no plan upgrades itself.')}</div></div>
-              <div className="banner info"><Bell size={16} /><div><b>{t('Email notifications')}</b> {t('— in-app notifications work. Outbound email is prepared but not sending until an SMTP provider is configured.')}</div></div>
-              <div className="banner ok"><Globe2 size={16} /><div><b>{t('Arabic RTL')}</b> {t('— the layout is prepared for right-to-left, but the translation layer is not written yet. English first.')}</div></div>
+              <div className="banner info"><Wallet size={16} /><div><b>{t('Payment is a wallet transfer')}</b> {t('— you send the amount to the wallet number on your billing page, submit the transfer reference, and the plan moves when it is confirmed by hand, usually within a few hours. No card is stored and nothing is charged automatically.')}</div></div>
+              <div className="banner info"><Bell size={16} /><div><b>{t('Notifications live inside the app')}</b> {t('— new feedback, approvals and status changes appear in the app and on the dashboard. No email is sent yet.')}</div></div>
+              <div className="banner ok"><Globe2 size={16} /><div><b>{t('Arabic and English')}</b> {t('— the whole interface is translated, right to left in Arabic, and the switch sits in the header of every page.')}</div></div>
             </div>
           </div>
         </div>
@@ -264,22 +353,22 @@ export function Pricing() {
         <div className="mkt-inner">
           <div className="section-head">
             <h1 style={{ fontSize: '2.2rem' }}>{t('Pricing')}</h1>
-            <p>{t('Plans, limits and usage tracking are real inside the app. Checkout stays disabled until a payment provider is connected.')}</p>
+            <p>{t('Start on Free. Paid plans are paid by wallet transfer and confirmed by hand, usually within a few hours.')}</p>
           </div>
           <div className="price-grid">
             {PLANS.map((p) => (
               <div className={`price ${p.id === 'pro' ? 'featured' : ''}`} key={p.id}>
                 {p.id === 'pro' && <span className="tag">{t('Most popular')}</span>}
                 <h3>{t(p.name)}</h3>
-                <div className="amt">${p.price}<span> {t('/month')}</span></div>
+                <div className="amt">{p.price === 0 ? t('Free') : <>{EGP[p.id]} <span>EGP {t('/month')}</span></>}</div>
                 <ul>{p.features.map((f) => <li key={f}><Check size={14} />{t(f)}</li>)}</ul>
                 <Link className={`btn ${p.id === 'pro' ? '' : 'secondary'} block`} to="/register">{t('Start with {plan}', { plan: t(p.name) })}</Link>
               </div>
             ))}
           </div>
-          <div className="banner warn" style={{ marginTop: 24 }}>
+          <div className="banner info" style={{ marginTop: 24 }}>
             <Lock size={16} />
-            <div><b>{t('No card required and no charge possible yet.')}</b> {t('Plan changes inside the app are recorded as “pending payment” until Stripe, Paddle or Polar is connected and webhooks are verified. The prices above are proposals for testing.')}</div>
+            <div><b>{t('No card, and no automatic charge.')}</b> {t('You send the amount to the wallet number, submit the transfer reference, and the plan moves as soon as it is confirmed by hand. Cancelling is free: the plan drops to Free at the end of the period you paid for.')}</div>
           </div>
         </div>
       </section>
@@ -294,7 +383,7 @@ const FAQS: [string, string][] = [
   ['How are revisions tracked?', 'Feedback is a thread on the project, optionally pinned to a timestamp in the video. Marking it resolved keeps the open list short.'],
   ['What file types and sizes are supported?', 'Video, image, PDF, audio and zip. Uploads are validated by type and size; the demo caps a single file at 50 MB and the workspace at its plan storage limit.'],
   ['Is there a free plan?', 'Yes — 3 clients and 3 active projects with the full feedback and approval workflow.'],
-  ['How does billing work?', 'Plans, limits and usage tracking are built, but no payment provider is connected yet. Nothing is charged, and upgrades show as pending payment.'],
+  ['How does billing work?', 'Pay by wallet transfer: send the amount to the number shown on your billing page, submit the transfer reference, and the plan moves when it is confirmed by hand. Cancelling is free, and the first payment can be refunded within 7 days.'],
   ['What about Arabic?', 'The interface is fully translated into Arabic with right-to-left layout. Switch languages from the header of any page.'],
 ]
 

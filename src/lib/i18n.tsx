@@ -577,6 +577,61 @@ const AR: Record<string, string> = {
   'Plan changed': 'تغيير خطة',
   'Demo data added': 'إضافة بيانات تجريبية',
 
+  // ---- marketing: selling the product ----
+  'Free plan: 3 clients, 3 active projects, unlimited feedback. Paid plans from {price} EGP per month, paid by wallet transfer — no card.':
+    'الخطة المجانية: ٣ عملاء و٣ مشاريع وملاحظات بلا حدود. الخطط المدفوعة تبدأ من {price} جنيه في الشهر، الدفع بتحويل محفظة — من غير كارت.',
+  'Start on Free, upgrade when the client list grows. Paid plans are paid by wallet transfer, confirmed by hand, usually within a few hours.':
+    'ابدأ مجانًا، وارقّي لما العملاء يزيدوا. الدفع بتحويل محفظة وبيتأكد بإيد، عادةً في خلال كام ساعة.',
+  'Prices are in Egyptian pounds. Payment is a wallet transfer confirmed by hand, and cancelling is free — the plan drops to Free at the end of the period you paid for.':
+    'الأسعار بالجنيه المصري. الدفع تحويل على المحفظة وبيتأكد بإيد، والإلغاء مجاني — الخطة ترجع مجانية في آخر الفترة اللي دفعتها.',
+  'Why not just WhatsApp and Drive?': 'ليه مش واتساب ودرايف وخلاص؟',
+  'They are free and everyone has them. The cost shows up later, when nobody can find which version the client approved.':
+    'الاتنين مجانيين وكل الناس بتستخدمهم. التكلفة بتظهر بعدين، لما محدش يعرف يلاقي أنهي نسخة العميل وافق عليها.',
+  'The thing that goes wrong': 'الحاجة اللي بتتعبك',
+  'WhatsApp + Drive': 'واتساب + درايف',
+  'Which version did they approve?': 'وافق على أنهي نسخة؟',
+  'Scroll the chat until you find it': 'تقلّب في الشات لحد ما تلاقيها',
+  'One approved version, stored with the name and the time': 'نسخة واحدة معتمدة، محفوظة بالاسم والوقت',
+  'Client feedback': 'ملاحظات العميل',
+  'Voice notes and screenshots of the timeline': 'رسايل صوتية وسكرين شوت من التايم لاين',
+  'A comment pinned to the exact second of the video': 'كومنت متعلّق على الثانية بالظبط في الفيديو',
+  'Client access': 'وصول العميل',
+  'A shared folder with everything in it': 'فولدر مشترك فيه كل حاجة',
+  'One private link per client, showing only their project': 'لينك خاص لكل عميل، بيشوف فيه مشروعه بس',
+  'Proof of approval': 'إثبات الموافقة',
+  'A thumbs up somewhere in the chat': 'لايك في مكان ما في الشات',
+  'A record you can open months later': 'سجل تقدر تفتحه بعد شهور',
+  'What your client actually sees': 'اللي عميلك بيشوفه بالظبط',
+  'No account, no app to install, no password. One link opens on any phone.': 'من غير حساب، من غير تطبيق يتركّب، من غير باسورد. لينك واحد بيفتح على أي موبايل.',
+  'The project, its files and every version, side by side': 'المشروع وملفاته وكل نسخة جنب التانية',
+  'A comment box pinned to the second they mean': 'خانة كومنت متعلّقة على الثانية اللي يقصدها',
+  'One approve button, and the record is written': 'زرار موافقة واحد، والسجل بيتكتب',
+  'Only their project — nothing else in the workspace': 'مشروعه بس — مفيش أي حاجة تانية في مساحة العمل',
+  'For Layla at Northwind Studio': 'لـ ليلى في نورث ويند ستوديو',
+  'Uploaded today': 'اترفعت النهاردة',
+  'Approve v3': 'اعتماد النسخة ٣',
+  'Can we hold the logo two seconds longer?': 'ينفع نمسك اللوجو ثانيتين زيادة؟',
+  'Layla · pinned to 00:14': 'ليلى · متعلّق على ٠٠:١٤',
+  'v2 approved': 'النسخة ٢ معتمدة',
+  'By Layla, 3 Dec 2026': 'من ليلى، ٣ ديسمبر ٢٠٢٦',
+  'Before you pay, three straight answers': 'قبل ما تدفع، ٣ إجابات على المكشوف',
+  'Payment is a wallet transfer': 'الدفع تحويل على المحفظة',
+  '— you send the amount to the wallet number on your billing page, submit the transfer reference, and the plan moves when it is confirmed by hand, usually within a few hours. No card is stored and nothing is charged automatically.':
+    '— بتحوّل المبلغ على رقم المحفظة اللي في صفحة الفواتير، وتبعت رقم العملية، والخطة بتتغير لما يتأكد بإيد، عادةً في خلال كام ساعة. مفيش كارت محفوظ ومفيش خصم تلقائي.',
+  'Notifications live inside the app': 'الإشعارات جوه التطبيق',
+  '— new feedback, approvals and status changes appear in the app and on the dashboard. No email is sent yet.':
+    '— الملاحظات الجديدة والموافقات وتغيير الحالة بتظهر جوه التطبيق وفي لوحة التحكم. مفيش إيميل بيتبعت لحد دلوقتي.',
+  'Arabic and English': 'عربي وإنجليزي',
+  '— the whole interface is translated, right to left in Arabic, and the switch sits in the header of every page.':
+    '— الواجهة كلها مترجمة، ومن اليمين للشمال بالعربي، والتبديل موجود في هيدر كل صفحة.',
+  'Start on Free. Paid plans are paid by wallet transfer and confirmed by hand, usually within a few hours.':
+    'ابدأ مجانًا. الخطط المدفوعة بتتدفع بتحويل محفظة وبتتأكد بإيد، عادةً في خلال كام ساعة.',
+  'No card, and no automatic charge.': 'من غير كارت ومن غير خصم تلقائي.',
+  'You send the amount to the wallet number, submit the transfer reference, and the plan moves as soon as it is confirmed by hand. Cancelling is free: the plan drops to Free at the end of the period you paid for.':
+    'بتحوّل المبلغ على رقم المحفظة، وتبعت رقم العملية، والخطة بتتغير أول ما يتأكد بإيد. الإلغاء مجاني: الخطة ترجع مجانية في آخر الفترة اللي دفعتها.',
+  'Pay by wallet transfer: send the amount to the number shown on your billing page, submit the transfer reference, and the plan moves when it is confirmed by hand. Cancelling is free, and the first payment can be refunded within 7 days.':
+    'الدفع بتحويل على المحفظة: حوّل المبلغ على الرقم اللي في صفحة الفواتير، وابعت رقم العملية، والخطة بتتغير لما يتأكد بإيد. الإلغاء مجاني، وأول دفعة بتترجع لو طلبت في خلال ٧ أيام.',
+
   // ---- manual wallet payments (billing) ----
   'wallet payment': 'دفع بالمحفظة',
   'Wallet payment is open.': 'الدفع بالمحفظة مفتوح.',
