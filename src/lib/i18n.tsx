@@ -158,7 +158,7 @@ const AR: Record<string, string> = {
   'Deliver the work. Collect the feedback. Get the approval.': 'سلّم الشغل. اجمع الملاحظات. خُد الموافقة.',
   'ClientFlow gives every client one clean portal link for their project — files, versions, timestamped comments and a final approval that is recorded, so the "which version did you approve?" message never happens again.':
     'ClientFlow يعطي كل عميل رابط بوابة واحدًا لمشروعه — الملفات والنسخ والتعليقات المربوطة بالتوقيت وموافقة نهائية مسجّلة، فلن تتكرر رسالة «أنهي نسخة اعتمدتها؟».',
-  'Start free — no card': 'ابدأ مجانًا — بلا بطاقة',
+  'Start free — no card': 'ابدأ مجانًا — من غير كارت',
   'Free plan: 3 clients, 3 active projects, unlimited feedback. Paid plans from $9/month.':
     'الخطة المجانية: ٣ عملاء و٣ مشاريع نشطة وملاحظات بلا حدود. الخطط المدفوعة من ٩ دولار شهريًا.',
   'Northwind launch film': 'فيلم إطلاق Northwind',
