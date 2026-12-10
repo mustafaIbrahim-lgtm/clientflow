@@ -33,7 +33,7 @@ The application is complete end to end and deploys as a static site:
 
 When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are absent the app runs in local mode: everything works, but data lives in that browser only (localStorage + IndexedDB), so a portal link only opens on the same device. The header shows "local demo mode" in that case. The deployed build sets both variables, so it runs on Supabase.
 
-Email confirmation is **enabled** in the Supabase project (Authentication → Sign In / Providers): a new signup must confirm the address before the first sign-in. No custom SMTP is configured yet, so confirmation mail goes through Supabase's default sender and is rate limited; configure an SMTP provider before promoting the site widely.
+Email confirmation is **disabled** in the Supabase project (Authentication → Sign In / Providers), so a new signup is signed in immediately. Do not switch it on as-is: signup then returns no session, and `signUp` in `src/lib/supa.ts` throws before the app can show a "check your email" screen. Enable it together with an SMTP provider and that screen.
 
 ## Stack
 
